@@ -1,0 +1,11 @@
+<page-meta page-style="{{pageStyle}}"/>
+<view class="pad">
+ <view class="section start">{{note?note.stageName:'穿着'}}回访</view>
+ <view wx:if="{{note}}" class="caption">{{note.id}} · 成品批 {{note.batch}} · 本机演示记录</view>
+ <view wx:for="{{versions}}" wx:key="revision" class="row">
+   <view class="line"><text>第 {{item.revision}} 版{{index===0?' · 当前':''}}</text><text class="tiny">{{item.date}}</text></view>
+   <view class="body">{{item.summary}}</view><view class="accent">{{item.remark}}</view>
+ </view>
+ <view class="caption">{{loading?'读取中…':(note?'同阶段只保留一条有效反馈，旧版本不重复计数。':'当前演示环境没有这条回访记录。')}}</view>
+ <button class="primary" bindtap="wallet">返回绒柜</button>
+</view>

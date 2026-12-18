@@ -1,0 +1,46 @@
+{
+  "pages": [
+    "pages/brand/index",
+    "pages/wallet/index",
+    "pages/me/index",
+    "pages/detail/index",
+    "pages/wear/index",
+    "pages/library/index",
+    "pages/scan/index",
+    "pages/report/index",
+    "pages/quality/index"
+  ],
+  "window": {
+    "backgroundColor": "#F8F6F0",
+    "navigationBarBackgroundColor": "#302E29",
+    "navigationBarTitleText": "芯元织造",
+    "navigationBarTextStyle": "white"
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#CDC8BE",
+    "selectedColor": "#FFF9EF",
+    "backgroundColor": "#302E29",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/brand/index",
+        "text": "首页",
+        "iconPath": "assets/brand.png",
+        "selectedIconPath": "assets/brand-charcoal.png"
+      },
+      {
+        "pagePath": "pages/wallet/index",
+        "text": "绒柜",
+        "iconPath": "assets/wallet.png",
+        "selectedIconPath": "assets/wallet-charcoal.png"
+      },
+      {
+        "pagePath": "pages/me/index",
+        "text": "我的",
+        "iconPath": "assets/me.png",
+        "selectedIconPath": "assets/me-charcoal.png"
+      }
+    ]
+  }
+}

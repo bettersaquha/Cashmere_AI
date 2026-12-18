@@ -1,0 +1,50 @@
+<page-meta page-style="{{pageStyle}}"/>
+<view class="closet tint-{{themeId}}" style="padding-top:{{top}}px">
+  <view class="labelmark" style="height:{{barHeight}}px"><text>XY</text>XINYUAN</view>
+  <view class="closet-heading">
+    <view class="ghostword" aria-hidden="true">CASHMERE</view>
+    <view class="closet-title">我的绒柜</view>
+    <view class="closet-sub">{{history?'最近浏览 · '+recent.length+' 件':rows.length+' 件衣物 · 模拟展示'}}</view>
+    <view class="closet-tools">
+      <button hover-class="pressed" bindtap="history" aria-label="最近看过" aria-pressed="{{history}}" class="{{history?'lit':''}}"><image src="/assets/History.png"/></button>
+      <button hover-class="pressed" bindtap="layout" aria-label="{{flat?'叠放':'平铺'}}"><image src="/assets/{{flat?'Layers':'Rows3'}}.png"/></button>
+    </view>
+  </view>
+  <view class="closet-filters" wx:if="{{!history}}">
+    <button wx:for="{{filters}}" wx:key="*this" data-name="{{item}}" class="{{filter===item?'selected':''}}" aria-pressed="{{filter===item}}" hover-class="pressed" bindtap="filterBy">{{item}}</button>
+  </view>
+  <view wx:if="{{!flat && !history && cards.length}}" class="stack-view">
+    <view class="cloth-stack {{cards.length===1?'single':''}}">
+      <view class="cloth layer-{{index}} {{index===0 && dragging?'dragging':''}}" wx:for="{{cards}}" wx:key="id" style="{{index===0?dragStyle:''}}" aria-hidden="{{index!==0}}">
+        <image class="fill" mode="aspectFill" src="/assets/{{item.photo}}.jpg"/>
+        <button wx:if="{{index===0}}" class="cloth-open" hover-class="none" bindtouchstart="start" catchtouchmove="move" bindtouchend="end" bindtouchcancel="resetDrag" bindtap="detail" data-id="{{item.id}}" data-sample="{{item.sample?1:0}}" aria-label="{{item.color}}{{item.name}}，查看详情">
+          <view class="cloth-origin"><image src="/assets/Shirt.png"/>{{item.sample?'演示样衣':'模拟订单'}}</view>
+          <view class="cloth-ticket">
+            <view class="ticket-name"><view>{{item.name}}</view><text>{{item.color}} · {{item.size}}</text></view>
+            <view class="ticket-batch"><text>成品批次</text><view>{{item.batch}}</view></view>
+            <view class="cloth-arrow"><image src="/assets/whiteArrow.png"/></view>
+          </view>
+        </button>
+      </view>
+    </view>
+    <view class="deck-pager">
+      <button bindtap="previous" aria-label="上一件" disabled="{{rows.length===1}}" hover-class="pressed">
+        <view class="deck-rule"><view style="width:{{(position+1)*100/rows.length}}%"></view></view>
+      </button>
+      <button bindtap="next" class="deck-hint" disabled="{{rows.length===1}}" hover-class="pressed">{{rows.length===1?'轻触查看详情':'↕　滑动切换'}}</button>
+      <button bindtap="next" class="deck-count" aria-label="下一件" disabled="{{rows.length===1}}" hover-class="pressed">{{position+1>9?'':'0'}}{{position+1}}<text> / {{rows.length>9?'':'0'}}{{rows.length}}</text></button>
+    </view>
+  </view>
+  <view wx:if="{{history}}" class="line recent-title"><view class="section">最近看过</view>
+    <button class="inline" bindtap="clear" wx:if="{{recent.length}}" hover-class="pressed">清空</button>
+    <button class="inline" bindtap="history" wx:if="{{!recent.length}}" hover-class="pressed">返回绒柜</button>
+  </view>
+  <view class="caption" wx:if="{{history && !recent.length}}">扫过的衣物会留在这里，方便下次对照。</view>
+  <view class="closet-list" wx:if="{{flat || history}}">
+    <button hover-class="pressed" wx:for="{{history?recent:rows}}" wx:key="id" class="product" data-id="{{item.id}}" data-sample="{{item.sample?1:0}}" bindtap="detail">
+      <image wx:if="{{item.photo}}" mode="aspectFill" class="thumb" src="/assets/{{item.photo}}.jpg"/>
+      <view class="grow">{{item.name}}<view class="caption">{{item.color?item.color+' · ':''}}{{item.id}}</view></view>
+      <text class="tiny">{{item.sample?'演示样衣':item.sold?'已购':'仅浏览'}}</text><image class="mini" src="/assets/ChevronRight.png"/>
+    </button>
+  </view>
+</view>

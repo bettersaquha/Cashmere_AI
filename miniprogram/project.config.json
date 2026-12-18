@@ -1,0 +1,62 @@
+{
+  "description": "芯元织造 · 绒柜",
+  "projectname": "xinyuan-cashmere",
+  "appid": "wxd45cb184171fb3fd",
+  "compileType": "miniprogram",
+  "miniprogramRoot": "./",
+  "setting": {
+    "es6": true,
+    "urlCheck": false,
+    "postcss": true,
+    "minified": true,
+    "compileWorklet": false,
+    "uglifyFileName": false,
+    "uploadWithSourceMap": true,
+    "enhance": false,
+    "packNpmManually": false,
+    "packNpmRelationList": [],
+    "minifyWXSS": true,
+    "minifyWXML": true,
+    "localPlugins": false,
+    "disableUseStrict": false,
+    "useCompilerPlugins": false,
+    "condition": false,
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    }
+  },
+  "condition": {
+    "miniprogram": {
+      "list": [
+        {
+          "name": "绒柜 · 四件衣物",
+          "pathName": "pages/wallet/index",
+          "query": ""
+        },
+        {
+          "name": "已购 · 两路原料",
+          "pathName": "pages/detail/index",
+          "query": "id=G-0286"
+        },
+        {
+          "name": "同批 · 未购",
+          "pathName": "pages/detail/index",
+          "query": "id=G-0287"
+        },
+        {
+          "name": "柜台 · 暂无报告",
+          "pathName": "pages/detail/index",
+          "query": "id=G-0321"
+        }
+      ]
+    }
+  },
+  "simulatorPluginLibVersion": {},
+  "packOptions": {
+    "ignore": [],
+    "include": []
+  },
+  "editorSetting": {}
+}

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN" data-type="software">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="page-type" content="software"><meta name="site-kind" content="software">
+<meta name="description" content="在芯元织造小程序的首页、绒柜、我的和溯源页面对照四种配色。">
+<title>芯元织造 · 四套配色对照</title>
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#edece8;color:#302e29;font:15px/1.5 system-ui,"Microsoft Yahei",sans-serif}
+.hero{min-height:100dvh}
+.wrap{width:calc(100% - 128px);max-width:1660px;margin:auto;padding-bottom:24px}
+.m-enter [data-enter] .toolbar{animation:arrive .36s cubic-bezier(.22,1,.36,1)}
+.m-enter [data-enter] #panes{animation:arrive .5s cubic-bezier(.22,1,.36,1)}
+@keyframes arrive{from{transform:translateY(6px);opacity:.4}to{transform:translateY(0);opacity:1}}
+.toolbar,.rail,.name,.tones,.pages,.choices{display:flex;align-items:center}
+.toolbar,.rail{justify-content:space-between}
+.toolbar{min-height:92px;border-bottom:1px solid #cdcac2;gap:10px}
+h1{font:500 26px/1.3 "Songti SC",STSong,SimSun,serif;margin:0}
+h1 span{margin-left:16px;border-left:1px solid #bab6ae;padding-left:16px;font:14px/1.3 system-ui;color:#635c53}
+.pages,.choices{gap:4px}
+button{min-height:44px;min-width:56px;cursor:pointer;border:0;font:inherit;color:#5a554e;background:none;border-radius:9px;padding:0 20px;transition:background .2s,color .2s,transform .2s}
+button:hover{background:#dedbd3}
+button:active{transform:scale(.97)}
+button[aria-pressed=true]{background:#302e29;color:#fff}
+button:focus-visible,iframe:focus,iframe:focus-within{outline:3px solid #694322;outline-offset:2px}
+#panes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.1vw,28px)}
+.pane{min-width:0}
+.rail{height:70px}
+.name{margin:0;font:500 18px/1.4 system-ui}
+.num{font:18px Georgia;color:#63594b;margin-right:12px}
+.tones{gap:5px}
+.tones i,.choices i{display:inline-block;width:18px;height:18px;border-radius:50%;background:var(--t);box-shadow:inset 0 0 0 1px #302e291a}
+iframe{display:block;width:100%;border:none;border-radius:18px;box-shadow:0 10px 30px #302e2912;height:clamp(598px,calc(100dvh - 194px),850px);background:#faf9f5}
+.choices{display:none}
+@media(max-width:1380px) and (min-width:720px){
+ .wrap{width:calc(100% - 64px);max-width:970px}#panes{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .toolbar{position:sticky;top:0;z-index:2;background:#edece8;min-height:72px}
+ iframe{height:clamp(600px,calc(100dvh - 176px),820px)}
+}
+@media(max-width:719px){
+ .wrap{width:calc(100% - 32px);max-width:460px;padding:0 0 12px}
+ .toolbar{display:block;min-height:0;border:none;padding-top:12px}
+ h1{text-align:center;font-size:20px;margin:0 0 8px}
+ h1 span{font-size:13px;margin-left:10px;padding-left:10px}
+ button{min-width:0;padding:0;flex:1;font-size:14px}
+ .choices{display:flex;margin:10px 0 12px}
+ .choices i{vertical-align:middle;margin:-2px 5px 0 0;width:13px;height:13px}
+ .choices button[aria-pressed=true]{background:#fff;color:#302e29;box-shadow:0 0 0 1px #c9c4ba}
+ .rail,.pane:not(.selected){display:none}
+ #panes{display:block}
+ iframe{height:calc(100dvh - 172px);min-height:390px;border-radius:12px}
+}
+@media(prefers-reduced-motion:reduce){button{transition:none}.m-enter [data-enter] #panes,.m-enter [data-enter] .toolbar{animation:none}}
+</style>
+</head><body>
+<main><section class="hero" data-enter aria-label="四套配色对照"><div class="wrap"><div class="hero-text">
+<div class="toolbar"><h1>芯元织造<span>小程序配色对照</span></h1>
+<div class="pages" role="group" aria-label="切换预览页面">
+<button>首页</button><button>绒柜</button><button>我的</button><button>溯源</button>
+</div></div>
+<div class="choices" role="group" aria-label="切换配色"></div>
+</div><div id="panes"></div>
+</div></section></main>
+<script>
+const colors=/*PALETTES*/
+const buttons=[...document.querySelectorAll('.pages button')]
+const panes=document.querySelector('#panes'), choices=document.querySelector('.choices')
+function pick(i){
+  Array.from(panes.children).forEach((a,j)=>a.classList.toggle('selected',i===j))
+  Array.from(choices.children).forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+}
+colors.forEach((p,i)=>{
+ const article=document.createElement('div')
+ article.className='pane'
+ article.setAttribute('role','group')
+ article.setAttribute('aria-label',p.label)
+ const chips=[p.bar,p.paper,p.icon||p.metal]
+ article.innerHTML='<div class="rail"><div class="name"><span class="num">0'+(i+1)+'</span>'+p.label+'</div><div class="tones">'+chips.map(c=>'<i title="'+c+'" style="--t:'+c+'"></i>').join('')+'</div></div>'
+ const b=document.createElement('button')
+ b.innerHTML='<i style="--t:'+p.bar+'"></i>'+p.name
+ b.onclick=()=>pick(i)
+ choices.append(b);panes.append(article)
+})
+function show(i){
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+ Array.from(panes.children).forEach((a,j)=>{
+  const f=document.createElement('iframe')
+  f.title=colors[j].label+' · '+buttons[i].textContent
+  f.src='小程序预览.html?theme='+colors[j].id+'&tab='+(i===3?'1&detail=1':i)
+  a.querySelector('iframe')?.remove()
+  a.append(f)
+ })
+}
+buttons.forEach((b,i)=>b.onclick=()=>show(i))
+const params=new URLSearchParams(location.search)
+pick(Math.max(0,colors.findIndex(p=>p.id===params.get('theme'))))
+show(['0','1','2','3'].includes(params.get('page'))?Number(params.get('page')):1)
+</script></body></html>

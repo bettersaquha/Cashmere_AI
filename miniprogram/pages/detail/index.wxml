@@ -1,0 +1,54 @@
+<page-meta page-style="{{pageStyle}}"/>
+<view wx:if="{{loading}}" class="pad"><view class="caption start">正在核实发布状态…</view></view>
+<view wx:if="{{error}}" class="pad"><view class="headline start">{{error}}</view><view class="body">可重新扫码，或凭洗标编号联系购买门店。</view><button class="primary" bindtap="scan">重新扫码</button><button class="inline" bindtap="refresh">重试</button><button class="inline" bindtap="wallet">查看我的绒柜</button></view>
+<view wx:if="{{p}}" class="detail">
+  <image wx:if="{{p.photo}}" class="banner" src="/assets/{{p.photo}}.jpg" mode="aspectFill" aria-label="{{p.name}}"/>
+  <scroll-view class="trace-scroll" scroll-y="{{true}}">
+    <view class="pad">
+      <view class="line start"><view class="headline">{{p.name}}</view><text class="tiny">演示数据</text></view>
+      <view wx:if="{{p.color && p.size}}" class="caption">{{p.color}} · {{p.size}}</view>
+      <view class="line" wx:if="{{visitError}}">
+        <view class="error grow">{{visitError}}</view>
+        <button class="inline" wx:if="{{rescan}}" bindtap="scan">重新扫码</button>
+        <button class="inline" wx:if="{{!rescan}}" bindtap="retryVisit" loading="{{sending}}" disabled="{{sending}}">重试统计</button>
+      </view>
+      <view class="codes"><view class="grow"><view class="tiny">单件编号</view>{{p.id}}</view><view class="grow"><view class="tiny">成品批次</view>{{p.batch}}</view></view>
+      <view class="accent" wx:if="{{offline}}">本地模拟样例 · 在线状态待核实</view>
+      <view class="accent" wx:if="{{readOnly}}">云端演示样衣 · 仅供查询，不计入扫码统计</view>
+      <view wx:if="{{origin}}">
+        <view class="line"><view class="section">原料来源</view><text class="tiny" wx:if="{{version}}">发布版本 {{version}}</text></view>
+        <view class="body" wx:if="{{origin.input_lots}}">共投入 {{origin.input_lots}} 批原料，{{origin.unknown_lots}} 批产区待确认。</view>
+        <view class="body" wx:if="{{!origin.input_lots}}">暂无公开的原料批次记录。</view>
+        <view wx:if="{{origin.input_lots}}" class="caption">已声明产区 · {{origin.places}}</view>
+        <view class="section start">质检报告</view>
+        <view wx:if="{{!reports.length}}" class="caption">{{offline?'当前无法核实在线报告。':'暂无公开报告'}}</view>
+        <view wx:if="{{offline?p.batch==='C-09':false}}" class="caption">样例编号 DEMO-QC-01-R1 · C-09 成品批抽样。联机后可核对项目和结论。</view>
+        <button wx:for="{{reports}}" wx:key="id" class="row line" data-report="{{item.id}}" bindtap="quality">
+          <view class="grow">{{item.type}} · {{item.scope}}<view class="caption">{{item.id}}</view></view><image class="mini" src="/assets/ChevronRight.png"/>
+        </button>
+      </view>
+      <view class="line start"><view class="section">这件的来路</view><text class="caption">共 {{stations.length}} 站</text></view>
+      <view class="station {{index===0?'first':''}}" wx:for="{{stations}}" wx:key="codes">
+        <button hover-class="pressed" class="line step" data-i="{{index}}" bindtap="toggle" aria-expanded="{{active===index}}">
+          <view class="grow"><view>{{item.name}}</view><view class="caption">{{item.codes}}</view></view>
+          <view class="stamp">{{item.date}}</view>
+          <image class="mini" src="/assets/{{active===index?'Minus':'Plus'}}.png"/>
+        </button>
+        <view wx:if="{{active===index}}" class="revealed reveal">
+          <view wx:for="{{item.records}}" wx:for-item="rec" wx:key="code" class="trace-part">
+            <view class="accent">{{rec.code}}{{rec.place?' · '+rec.place:''}}</view>
+            <view wx:if="{{rec.upstream}}" class="tiny">上游批次 · {{rec.upstream}}</view>
+            <view>{{rec.description}}</view>
+            <view wx:if="{{rec.source}}" class="tiny">记录来源 · {{rec.source}}</view>
+          </view>
+        </view>
+      </view>
+      <view class="caption" wx:if="{{p.sample}}">样衣的批次与工序为模拟记录，不关联订单或质检报告。</view>
+      <view class="caption" wx:if="{{!p.sold && !p.sample}}">这件衣物未关联演示账户的订单，扫码仅保存在最近浏览。</view>
+    </view>
+  </scroll-view>
+  <view class="fixed">
+    <button hover-class="pressed" class="primary" wx:if="{{p.sold && !cloudTest}}" bindtap="wear">{{recorded?'查看或补充穿着回访':'穿着回访'}}</button>
+    <button hover-class="pressed" class="primary" wx:if="{{!p.sold || cloudTest}}" bindtap="wallet">返回绒柜</button>
+  </view>
+</view>

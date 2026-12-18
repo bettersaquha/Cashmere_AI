@@ -1,0 +1,73 @@
+.login{display:flex;flex-direction:column;min-height:100vh;background:#fff}
+.login-art{padding:62rpx 56rpx 0;height:360rpx;background-size:100% auto;background-position:center bottom;background-repeat:no-repeat}
+.brand{font-size:38rpx;font-weight:600;letter-spacing:4rpx;color:#29598f}
+.brand-en{color:#426994;letter-spacing:8rpx;font-size:20rpx;margin-top:4rpx}
+.login-main{padding:24rpx 56rpx 50rpx}
+.login-main .title{margin:32rpx 0 12rpx;font-size:48rpx}
+.login-main .help{margin:0 0 50rpx;font-size:28rpx}
+.login-main .label{font-weight:500;margin-bottom:16rpx}
+.login-main input{height:52px;border-color:#bbc9d8;border-radius:10px}
+.login-main .primary{margin-top:40rpx}
+.login-foot{text-align:center;font-size:13px;color:#657890;margin-top:auto;padding-bottom:calc(42rpx + env(safe-area-inset-bottom))}
+.identity{display:flex;align-items:center;min-width:0;font-weight:600}
+.identity text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.identity .icon{margin-right:12rpx}
+.sync{flex-shrink:0;margin-left:12rpx}
+.hero .title{max-width:80%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.confirmation,.preview{padding:14px 16px;border-radius:12px;word-break:break-all}
+.confirmation{margin-top:16px;background:#e8f5ee;color:#186444}
+.preview{line-height:1.7}
+.filters button{padding:10px 4rpx}
+
+
+/* 牧民工作台与抓绒登记 */
+.pasture,.login{color:#1b2c40;line-break:strict;font-variant-numeric:tabular-nums}
+.pasture .title,.login .title{letter-spacing:0;font-weight:600}
+.pasture .hero{margin-top:0;padding-top:40rpx}
+.pasture .hero .title{font-size:24px;margin:4px 0}
+.pasture .icon{width:18px;height:18px;filter:grayscale(.85) brightness(.7)}
+.pasture .primary .icon{filter:brightness(0) invert(1)}
+.pasture .second .icon,.pasture .active .icon{filter:brightness(.78)}
+.pasture .sync .icon,.pasture .more .icon,.pasture .location .icon{width:16px;height:16px}
+.pasture .panel{border-color:#dce3eb;box-shadow:none;border-radius:12px}
+.pasture .stats button+button{border-color:#dce3eb}
+.pasture .stats button{color:#526378}
+.pasture .num{font-size:28px;color:#1b2c40}
+.pasture .actions .primary{width:54%}
+.pasture .actions .second{width:43%;color:#215ba8;border-color:#a8c6eb}
+.pasture .tools{margin:12px 0 20px}
+.pasture .tools button{width:33.33%;min-height:44px;flex-direction:row;font-size:14px;color:#364d66}
+.pasture .tools .icon{margin-right:6px}
+.pasture .heading{font-size:18px}
+.pasture .more{color:#365574;font-size:14px}
+.pasture .record{padding:16px 0;border-color:#e2e8ef;align-items:flex-start}
+.pasture .record .tile{background:none;width:20px;height:24px}
+.pasture .info{margin:0 12px;line-height:1.6;font-size:14px}
+.pasture .strong{font:600 16px/24px "SFMono-Regular",Consolas,monospace;color:#1b2c40;margin-bottom:4px}
+.pasture .status{border-radius:6px;font-size:13px;line-height:20px;padding:2px 8px;background:#edf2f7;color:#42566d}
+.pasture .status::before{display:none}
+.pasture .approved{background:#e8f5ee;color:#186444}
+.pasture .pending{background:#fff4da;color:#89500b}
+.pasture .rejection,.pasture .rejected,.pasture .frozen{background:#fff0eb;color:#a53624}
+.pasture .rejection{border-radius:8px;line-height:1.6;margin:0 0 16px;padding:12px 16px}
+.pasture .rejection view+view{margin-top:4px}
+.pasture .filters{padding:4px;background:#f0f3f7}
+.pasture .filters button{min-height:44px;padding:0;border-radius:8px}
+.pasture .profile .bar{height:auto;min-height:56px;gap:12px}
+.pasture .profile text{max-width:68%;overflow-wrap:anywhere;text-align:right}
+.nav.pasture{border-color:#dce3eb;padding:8px 0 calc(8px + env(safe-area-inset-bottom));background:#fff}
+.nav.pasture button{min-height:48px}
+.nav.pasture .icon{height:22px;width:22px;opacity:1}
+.pasture .label{font-weight:500;margin:12px 0 4px}
+.pasture input,.pasture .fieldValue{border-color:#bfccda;background:white;border-radius:8px;font-size:16px;height:44px;padding:0 12px}
+.pasture input:focus,.login input:focus{border-color:#2569c5}
+.pasture .help{font-size:14px;line-height:1.6}
+.pasture .form .help{margin-bottom:0}
+.pasture .form{padding-bottom:12px}
+.pasture .warning,.login .warning{color:#a53624}
+@media (max-width:350px){
+  .pasture .tools button{font-size:13px}
+  .pasture .tools .icon{margin-right:4px;width:16px}
+  .pasture .actions button{font-size:15px}
+  .pasture .hero .title{font-size:21px}
+}

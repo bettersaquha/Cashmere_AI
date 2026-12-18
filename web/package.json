@@ -1,0 +1,27 @@
+{
+  "name": "cashmere-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "test": "vitest run --environment jsdom",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "echarts": "^6.0.0",
+    "lucide-vue-next": "^0.525.0",
+    "qrcode-generator": "2.0.4",
+    "vue": "^3.5.17"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6",
+    "@vue/test-utils": "^2.4.6",
+    "jsdom": "^27",
+    "typescript": "~5.9.3",
+    "vite": "^7",
+    "vitest": "^4.0.0",
+    "vue-tsc": "^3"
+  }
+}

@@ -1,0 +1,64 @@
+.account-page{
+  --card-gap:16px;--inset:20px;--card-radius:20px;
+  display:flex;flex-direction:column;height:100vh;box-sizing:border-box;
+  max-width:620px;margin:0 auto;padding:16px 32rpx 0;
+  --bottom-gap:92px
+}
+.profile{
+  position:relative;flex:0 1 40vh;min-height:152px;max-height:442px;
+  border-radius:var(--card-radius);overflow:hidden;background:#364552
+}
+.sweater{width:100%;height:auto;min-height:100%;object-position:center top}
+.account-page::after{content:"";flex:none;height:var(--bottom-gap);height:calc(var(--bottom-gap) + env(safe-area-inset-bottom))}
+.portrait-shade{
+  background:linear-gradient(28deg,rgba(8,17,29,.76),rgba(10,20,34,.3) 32%,transparent 62%)
+}
+.identity{
+  position:absolute;left:var(--inset);bottom:24px;display:flex;align-items:center;color:white;
+  text-shadow:0 1px 5px rgba(6,15,26,.28)
+}
+.avatar{width:68px;height:68px;border:2px solid rgba(255,255,255,.9);border-radius:50%;margin-right:14px;background:#edc7a2}
+.nickname{font-size:24px;font-weight:600;line-height:1.4;letter-spacing:.065em}
+.account-label{font-size:13px;line-height:20px;margin-top:3px;color:rgba(255,255,255,.9)}
+.account-card{
+  flex:none;margin-top:var(--card-gap);padding:18px var(--inset) 16px;
+  background:white;border-radius:var(--card-radius);box-shadow:0 3px 14px rgba(65,49,29,.045)
+}
+.account-heading{font-size:18px;line-height:26px;font-weight:600;letter-spacing:.04em}
+.account-page .purchases{width:auto;min-height:44px;margin:-9px -4px -9px 0;font-size:13px;color:var(--quiet)}
+.purchases image{width:15px;height:15px;margin-left:3px;opacity:.7}
+.asset-row,.palette-row{display:flex;align-items:stretch;margin:14px -8px 0}
+.asset-link,.choice{flex:1;flex-direction:column;min-width:0;text-align:center}
+.asset-link{padding:6px 0 1px;font-size:15px;line-height:22px}
+.asset-link image{width:28px;height:28px;margin-bottom:9px}
+.asset-link text{color:var(--quiet);font-size:13px;line-height:20px;margin-top:2px;font-variant-numeric:tabular-nums}
+.choice{font-size:14px;color:var(--quiet);line-height:22px}
+.choice.picked{font-weight:600;color:var(--ink)}
+.palette-ring{width:48px;height:48px;border:1.5px solid transparent;border-radius:50%;padding:3px;margin-bottom:6px}
+.palette-disc{width:100%;height:100%;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(34,27,19,.055)}
+@media(max-height:780px){
+  .account-page{--card-gap:12px;--inset:17px;--card-radius:17px;padding-top:12px}
+  .account-card{padding:14px var(--inset)}
+  .asset-row,.palette-row{margin-top:10px}
+  .identity{bottom:18px}
+  .avatar{width:60px;height:60px}
+  .profile{flex-basis:39vh}
+  .asset-link image{width:26px;height:26px;margin-bottom:6px}
+  .palette-ring{height:44px;width:44px;margin-bottom:4px}
+}
+@media(max-height:690px){
+  .account-page{--card-gap:10px;--inset:15px;--bottom-gap:86px;padding-top:10px}
+  .account-heading{font-size:16px;line-height:24px}
+  .account-card{padding:11px var(--inset)}
+  .asset-row,.palette-row{margin-top:7px}
+  .asset-link,.choice{font-size:14px;line-height:20px}
+  .asset-link text{font-size:12px;line-height:17px}
+  .asset-link image{width:24px;height:24px;margin-bottom:4px}
+  .palette-ring{height:40px;width:40px;margin-bottom:2px}
+}
+@media(max-width:360px){
+  .account-page{padding-left:12px;padding-right:12px}
+  .asset-link{font-size:13px}
+  .avatar{width:54px;height:54px;margin-right:12px}
+  .nickname{font-size:21px}
+}

@@ -1,0 +1,24 @@
+<page-meta page-style="{{pageStyle}}"/>
+<view class="pad">
+  <view wx:if="{{loading}}" class="caption start">正在核实发布状态…</view>
+  <view wx:if="{{error}}">
+    <view class="headline start">报告暂不可用</view>
+    <view class="body">{{error}}。如需帮助，请携带洗标编号联系购买门店。</view>
+    <button class="primary" hover-class="pressed" bindtap="refresh">重新核实</button>
+    <button class="inline" bindtap="scan">重新扫码</button>
+  </view>
+  <view wx:if="{{report}}">
+    <view class="line start"><view class="headline">{{report.type}}</view><text class="tiny">模拟报告</text></view>
+    <view class="caption report-code">{{report.id}} · {{report.date}}</view>
+    <view class="body report-code">样品范围 · {{report.scope}}</view>
+    <view class="section start">检验项目</view>
+    <view class="row" wx:for="{{report.items}}" wx:key="name">
+      <view class="line"><text>{{item.name}}</text><text>{{item.value}} {{item.unit}}</text></view>
+      <view class="caption">标准 · {{item.standard}}　{{item.passed?'符合':'不符合'}}</view>
+    </view>
+    <view class="section start">抽样结论</view>
+    <view class="body">{{report.conclusion}}</view>
+    <view class="caption">仅用于演示，结论限于上述样品。</view>
+    <button class="primary" hover-class="pressed" bindtap="refresh">核实最新状态</button>
+  </view>
+</view>

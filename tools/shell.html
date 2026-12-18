@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>芯元织造 · 微信小程序交互预览</title><style>
+*{box-sizing:border-box}
+body{margin:0;scrollbar-width:none}
+::-webkit-scrollbar{display:none}
+button{cursor:pointer}
+button:active{transform:scale(.98)}
+button:focus-visible{outline:3px solid #694322;outline-offset:-3px}
+header button:focus-visible,nav button:focus-visible,.card:focus-visible,.primary:focus-visible,.chosen:focus-visible{outline-color:white}
+img{object-fit:cover}
+button,input{appearance:none}input{font:inherit;background:transparent;border:0;color:inherit;padding:0;min-width:0}input:focus{outline:1px solid var(--metal)}
+main{display:flow-root;min-height:60vh}
+header{position:sticky;top:0;z-index:10;background:var(--bar);color:white;height:48px;text-align:center;line-height:48px;font-weight:500}
+header button{position:absolute;left:4px;top:0;max-width:48px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .cloth-open{cursor:grab}
+ .cloth-open:active{cursor:grabbing;transform:none}
+ button:hover{opacity:.89}
+ .cloth-open:hover{opacity:1}
+}
+[hidden]{display:none!important}
+body.board{background:#dedbd4;display:flex;gap:clamp(14px,2vw,36px);align-items:center;justify-content:center;height:100dvh;padding:16px}
+iframe{height:min(858px,96dvh);width:min(395px,30.7vw);border:0;border-radius:22px;box-shadow:0 12px 38px #3c312218;background:#f8f6f0}
+iframe:only-child{width:min(420px,95vw)}
+/*THEME*/
+main .brand-home,main .account-page,main .detail{height:calc(100vh - 48px);height:calc(100dvh - 48px)}
+main scroll-view[scroll-y]{overflow-y:auto;overscroll-behavior:contain}
+</style></head>
+<body>
+<header></header><main></main><nav></nav>
+<script>
+/*DATA*/
+const frames=new URLSearchParams(location.search)
+if(self===top && innerWidth>=540 && !frames.has('tab')){
+ document.body.className='board'
+ document.body.replaceChildren()
+ for(const [i,t] of tabs.entries()){
+   const f=document.createElement('iframe')
+   f.title=t.text;f.src='?tab='+i
+   document.body.append(f)
+ }
+ const adapt=()=>document.querySelectorAll('iframe').forEach((f,i)=>{
+    f.hidden=i>0&&innerWidth<1040
+    f.style.width=innerWidth<1040?'min(420px,95vw)':''
+ })
+ adapt();addEventListener('resize',adapt)
+}else start()
+function start(){
+const head=document.querySelector('header'),main=document.querySelector('main'),nav=document.querySelector('nav')
+const factories={},stack=[]
+let current
+const locked=frames.get('theme')
+const wx={
+ getStorageSync(key){if(locked&&key===theme.storageKey)return locked;return JSON.parse(localStorage.getItem(key)||'null')},
+ setNavigationBarColor(){},setBackgroundColor(){},setTabBarStyle(){},setTabBarItem(){},
+ setStorageSync(key,v){localStorage.setItem(key,JSON.stringify(v))},
+ navigateTo({url}){go(url)},
+ redirectTo({url}){stack.pop();go(url)},
+ switchTab({url}){stack.length=0;go(url)},
+ setNavigationBarTitle({title}){current.title=title},
+ pageScrollTo({scrollTop}){scrollTo(0,scrollTop)},
+ showToast({title}){window.alert(title)},
+ showModal({title,content,success}){success({confirm:confirm(title+'\n'+content)})},
+ scanCode({success,fail}){const result=prompt('浏览器模拟扫码，请输入演示吊牌编号','G-0321');result?success({result}):fail({errMsg:'cancel'})}
+}
+const theme=(()=>{const module={exports:{}}
+/*PALETTES*/
+return module.exports})()
+const db=(()=>{const module={exports:{}}
+/*STORE*/
+return module.exports})()
+const getCurrentPages=()=>stack
+let tabBar
+function Component(def){
+ tabBar={...def.methods,data:def.data,setData(patch){Object.assign(this.data,patch);drawNav()}}
+}
+/*TABBAR*/
+function Page(p){current=p;current.data.comparing=!!locked;current.getTabBar=()=>tabBar}
+/*PAGES*/
+const expressions=new Map()
+function get(str,scope){
+ if(!expressions.has(str))expressions.set(str,Function('d','with(d){return ('+str+')}'))
+ return expressions.get(str)(scope)
+}
+function value(text,scope){
+ if(/^\{\{[^{}]+\}\}$/.test(text))return get(text.slice(2,-2),scope)
+ return text.replace(/\{\{(.+?)\}\}/g,(_,s)=>get(s,scope))
+}
+function render(nodes,scope,parent,owner=current){
+ for(const node of nodes||[]){
+   if(node.name==='page-meta')continue
+   if(node.type==='text'){parent.append(String(value(node.text,scope)));continue}
+   const a=node.attributes||{}
+   if(a['wx:for']){
+     const arr=value(a['wx:for'],scope)
+     const attrs={...a};delete attrs['wx:for']
+     arr.forEach((v,i)=>render([{...node,attributes:attrs}],{...scope,[a['wx:for-item']||'item']:v,[a['wx:for-index']||'index']:i},parent,owner))
+     continue
+   }
+   if(a['wx:if']&&!value(a['wx:if'],scope))continue
+   const el=document.createElement(({view:'div',image:'img',text:'span'})[node.name]||node.name)
+   const dataset={}
+   for(const [k,v] of Object.entries(a)){
+     if(k==='src')el.src=assets[value(v,scope)]
+     if(k==='style')el.style.cssText=value(v,scope)
+     if(k==='class'||k.startsWith('aria-'))el.setAttribute(k,value(v,scope))
+     if(k==='scroll-y'&&value(v,scope))el.setAttribute(k,'')
+     if(k.startsWith('data-'))dataset[k.slice(5)]=value(v,scope)
+   }
+   if(node.name==='input'){
+     el.value=value(a.value||'',scope)
+     el.placeholder=a.placeholder||''
+     if(a.maxlength)el.maxLength=+a.maxlength
+     el.oninput=()=>{const page=current;page.typing=true;try{page[a.bindinput]({detail:{value:el.value}})}finally{page.typing=false}}
+     el.onkeydown=e=>{if(e.key==='Enter'&&a.bindconfirm)current[a.bindconfirm]()}
+   }
+   if(a.disabled)el.disabled=!!value(a.disabled,scope)
+   if(a.bindtouchstart){
+     el.style.touchAction='none'
+     el.ondragstart=()=>false
+     el.onpointerdown=e=>{
+       if(!e.isPrimary||e.button!==0)return
+       el.setPointerCapture(e.pointerId)
+       current[a.bindtouchstart]({touches:[e]})
+     }
+     el.onpointermove=e=>{if(el.hasPointerCapture(e.pointerId))current[a.catchtouchmove]({touches:[e]})}
+     el.onpointerup=e=>{if(el.hasPointerCapture(e.pointerId))current[a.bindtouchend]({changedTouches:[e]})}
+     el.onpointercancel=()=>current[a.bindtouchcancel]()
+   }
+   if(a.bindtap)el.onclick=()=>owner[a.bindtap]({currentTarget:{dataset}})
+   render(node.elements,scope,el,owner)
+   parent.append(el)
+ }
+}
+function drawNav(){
+ nav.hidden=!current.data.activeTab
+ nav.replaceChildren()
+ if(!nav.hidden)render(defs['custom-tab-bar/index'],tabBar.data,nav,tabBar)
+}
+function draw(){
+ const y=scrollY
+ const innerY=main.querySelector('scroll-view[scroll-y]')?.scrollTop
+ document.body.style.cssText=current.data.pageStyle
+ head.replaceChildren(current.title)
+ if(stack.length>1){
+   const back=document.createElement('button');back.setAttribute('aria-label','返回')
+   back.innerHTML='<img class="ic" src="'+assets['/assets/back-light.png']+'">'
+   back.onclick=()=>{current.onUnload?.();stack.pop();current=stack.at(-1);current.onShow?.();draw();scrollTo(0,current.savedY||0)}
+   head.append(back)
+ }
+ head.hidden=!!current.data.cabinet
+ drawNav()
+ const frag=document.createDocumentFragment()
+ render(defs[current.path],current.data,frag)
+ main.replaceChildren(frag)
+ if(innerY)main.querySelector('scroll-view[scroll-y]')?.scrollTo(0,innerY)
+ scrollTo(0,y)
+}
+function go(url){
+ if(current){current.savedY=scrollY;current.onHide?.()}
+ const [path,search]=url.replace(/^\//,'').split('?')
+ factories[path]()
+ current.path=path;current.title=titles[path];stack.push(current)
+ current.data=current.data||{}
+ current.setData=function(p){
+   Object.assign(this.data,p)
+   if(current!==this||this.typing)return
+   const card=main.querySelector('.layer-0')
+   if(card&&'dragStyle' in p&&!('cards' in p)){
+     card.classList.toggle('dragging',this.data.dragging)
+     card.style.cssText=p.dragStyle
+     return
+   }
+   draw()
+ }
+ current.onLoad?.(Object.fromEntries(new URLSearchParams(search)));current.onShow?.();draw();scrollTo(0,0)
+}
+addEventListener('storage',()=>current.onShow?.())
+go(tabs[Number(frames.get('tab'))||0].pagePath)
+if(frames.has('detail'))go('pages/detail/index?id=G-0286')
+}
+</script></body></html>

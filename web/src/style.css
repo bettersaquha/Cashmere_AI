@@ -1,0 +1,54 @@
+@import './ops.css';
+*{box-sizing:border-box}
+body,h1,h2{margin:0}
+body{font:16px/1.5 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#23384f}
+button,input,select{font:inherit;color:inherit}
+button,select,summary{cursor:pointer}
+button,a{text-decoration:none;color:inherit}
+button{display:inline-flex;align-items:center;background:none;border:none;padding:0}
+button:disabled{opacity:.45;cursor:not-allowed}
+a:hover,button:hover{filter:brightness(.92)}
+small{font-size:14px;display:block}
+.between,.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{justify-content:start;font-size:23px;font-weight:bold;letter-spacing:2px;white-space:nowrap}
+.brand small{color:#738eaf;font-size:9px;letter-spacing:1.4px}
+.brand img{width:43px}
+.home{display:grid;grid-template-columns:50% 1fr;min-height:100svh}
+.hero{background:url('/field.jpg') center center/cover}
+.home section{margin:auto;width:min(85%,460px);padding:48px 0}
+.home h1{font-size:38px;margin-top:64px}
+.home p{color:#687f98;font-size:15px;margin:6px 0 28px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.home input,.home select{display:block;width:100%;min-width:0;padding:0 12px;height:46px;border-radius:8px;background:white;border:1px solid #cbdff5;margin:6px 0}
+.home a{display:flex;align-items:center;gap:14px;padding:18px;border:1px solid #cbdff5;border-radius:12px;margin:14px 0}
+.home a:hover{background:#f7faff}
+.home form a{background:#5094f0;color:white}
+.home form a:hover{background:#387cd4}
+.home svg:last-child{margin-left:auto;width:18px}
+@media(max-width:840px){.home{display:block}.hero{height:26svh}.home section{padding:24px 0}.home h1{font-size:28px;margin-top:24px}}
+
+body:has(.trace){background:#efece5}
+.trace{min-height:100svh;max-width:540px;margin:auto;background:#f8f6f0;color:#302e29;--edge:#dbd5cb}
+.trace header,.trace button{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#302e29;color:#fff;width:100%;padding:0 20px;min-height:54px}
+.trace header{letter-spacing:2px}
+.trace header a{display:flex;width:54px}
+.trace header small{color:#efe8dc;font-size:12px}
+.trace button{border-radius:8px;padding:12px 16px;justify-content:center;margin:12px 0}
+.trace button div{margin-right:auto;text-align:left}
+.trace button small{color:#dbd5cb}
+.trace .garment{display:block;width:100%;height:clamp(170px,26svh,270px);object-fit:cover}
+.trace section{padding:24px 5% calc(42px + env(safe-area-inset-bottom));overflow-wrap:anywhere}
+.trace h1,.trace h2{font:500 24px/1.4 "Songti SC","STSong","SimSun",serif}
+.trace h2{font-size:21px;margin:24px 0 10px}
+.trace small,.trace time{color:#70695f;font-size:14px}
+.trace p{line-height:1.8;margin:12px 0}
+.trace strong{color:#834c35;font-weight:500}
+.trace .codes{display:grid;grid-template-columns:1fr 1fr;margin-top:16px;padding:12px 0;border-block:1px solid var(--edge);color:#834c35}
+.trace details,.measure{border-top:1px solid var(--edge)}
+.trace summary,.measure{display:flex;align-items:center;gap:12px;list-style:none;padding:12px 0}
+.trace summary::-webkit-details-marker{display:none}
+.trace time{margin-left:auto;font-size:13px}
+.trace summary svg{width:17px}
+.trace details[open] svg{transform:rotate(180deg)}
+.trace .note{margin-top:24px;font-size:12px;text-align:center}
+.trace .context{border-top:1px solid var(--edge);margin-top:24px;padding-top:16px;color:#834c35}.trace .context a{display:inline-block;padding:8px 0}

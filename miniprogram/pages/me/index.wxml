@@ -1,0 +1,47 @@
+<page-meta page-style="{{pageStyle}}"/>
+<view class="account-page">
+  <view class="profile">
+    <image class="sweater" mode="widthFix" src="/assets/blue.jpg" aria-label="雾霾蓝高领羊绒衫"/>
+    <view class="fill portrait-shade" aria-hidden="true"></view>
+    <view class="identity">
+      <image class="avatar" src="/assets/avatar-lin.jpg" mode="aspectFill" aria-label="林一禾的演示头像"/>
+      <view>
+        <view class="nickname">林一禾</view>
+        <view class="account-label">芯元织造 · {{loading?'演示账户':offline?'本地演示':'演示账户 A'}}</view>
+      </view>
+    </view>
+  </view>
+  <view class="account-card">
+    <view class="line">
+      <view class="account-heading">我的资产</view>
+      <button hover-class="pressed" class="purchases" data-type="owned" bindtap="library">已购衣物 {{loading?'':ownedCount+' 件'}}<image src="/assets/ChevronRight.png"/></button>
+    </view>
+    <view class="asset-row">
+      <button hover-class="pressed" class="asset-link" data-type="coupons" bindtap="library">
+        <image src="/assets/asset-TicketPercent.png"/>
+        <view>优惠券</view><text>{{loading?'—':rewards}} 张</text>
+      </button>
+      <button hover-class="pressed" class="asset-link" data-type="notes" bindtap="library">
+        <image src="/assets/asset-NotebookPen.png"/>
+        <view>穿着记录</view><text>{{loading?'—':count}} 条</text>
+      </button>
+      <button hover-class="pressed" class="asset-link" data-type="care" bindtap="library">
+        <image src="/assets/asset-WashingMachine.png"/>
+        <view>清洗和保养</view><text>教程 {{careCount}} 条</text>
+      </button>
+    </view>
+  </view>
+  <view class="account-card">
+    <view class="account-heading">界面配色</view>
+    <view class="palette-row">
+      <button wx:for="{{palettes}}" wx:key="id" class="choice {{themeId===item.id?'picked':''}}"
+        data-id="{{item.id}}" bindtap="chooseTheme" hover-class="pressed"
+        aria-label="{{item.label}}" aria-pressed="{{themeId===item.id}}">
+        <view class="palette-ring" style="border-color:{{themeId===item.id?item.bar:'transparent'}}">
+          <view class="palette-disc" style="background:linear-gradient(135deg,{{item.bar}} 50%,{{item.paper}} 50%)"></view>
+        </view>
+        <text>{{item.name}}</text>
+      </button>
+    </view>
+  </view>
+</view>

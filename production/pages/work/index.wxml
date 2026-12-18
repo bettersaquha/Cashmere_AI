@@ -1,0 +1,351 @@
+<view wx:if="{{!profile}}" class="login">
+  <view class="login-art herder">
+    <view class="brand">芯元织造</view>
+    <view class="brand-en">XINYUAN</view>
+  </view>
+  <view class="login-main">
+    <view class="title">企业员工登录</view>
+    <block wx:if="{{restoring}}">
+      <view class="help">{{notice||'正在核验员工身份…'}}</view>
+      <button class="primary" bindtap="refresh" disabled="{{refreshing}}" loading="{{refreshing}}">重新连接</button>
+      <button class="drop" bindtap="logout">退出登录</button>
+    </block>
+    <block wx:else>
+      <view class="help">使用企业分配的个人登录码进入工作台。</view>
+      <view class="label">个人登录码</view>
+      <input value="{{code}}" password maxlength="128" placeholder="请输入个人登录码" confirm-type="done" bindinput="inputCode" bindconfirm="login" disabled="{{signingIn}}"/>
+      <view class="warning" wx:if="{{loginError}}">{{loginError}}</view>
+      <button class="primary" bindtap="login" loading="{{signingIn}}" disabled="{{signingIn}}">登录</button>
+    </block>
+  </view>
+  <view class="login-foot">生产采集 · 本地演示</view>
+</view>
+<block wx:else>
+<view class="page {{role==='herder'?'pasture':''}}">
+  <view class="bar">
+    <view class="identity"><view class="icon UserRound"/><text>{{profile.name}} · {{job.name}}</text></view>
+    <button class="sync" bindtap="refresh"><view class="icon RefreshCw"/>{{refreshing?'同步中':online?'已同步':'离线'}} · 模拟</button>
+  </view>
+  <view class="warning" wx:if="{{notice}}">{{notice}}。下拉刷新后查看最新状态。</view>
+  <block wx:if="{{tab==='home'}}">
+    <view class="hero {{job.art||role}}">
+      <view class="date">{{date}}</view>
+      <view class="title">{{profile.site}}</view>
+      <view class="location"><view class="icon MapPin"/>当前工作站点</view>
+    </view>
+  </block>
+  <block wx:if="{{shop&&tab!=='me'}}">
+    <block wx:if="{{tab==='home'}}">
+      <view class="panel stats">
+        <button data-kind="receive" bindtap="create"><view class="caption"><view class="icon Clock3"/>待签收</view><view><text class="num">{{shop.orders.length}}</text> 单</view></button>
+        <button data-tab="records" data-filter="available" bindtap="navigate"><view class="caption"><view class="icon Warehouse"/>本店可售</view><view><text class="num">{{shop.availableCount}}</text> 件</view></button>
+      </view>
+      <view class="confirmation" wx:if="{{confirmation}}"><text selectable>{{confirmation}}</text></view>
+      <block wx:if="{{!draft}}">
+        <view class="actions">
+          <button class="primary" data-kind="sell" bindtap="scan"><view class="icon ScanLine"/>扫码销售</button>
+          <button class="second" data-kind="sell" bindtap="create">手输单件号</button>
+        </view>
+        <view class="actions">
+          <button class="second" data-kind="receive" bindtap="scan">扫码签收</button>
+          <button class="second" data-kind="return" bindtap="create">原单退货</button>
+        </view>
+      </block>
+      <view class="draft" wx:else>
+        <button class="primary" bindtap="create">{{draft.sent?'核对提交结果':'继续草稿'}} · {{titles[draft.kind]}}</button>
+      </view>
+      <view class="bar subsection">待签收交接单<button class="link" data-tab="records" bindtap="navigate">本店库存与流水</button></view>
+      <view class="record" wx:for="{{shop.orders}}" wx:key="code">
+        <view class="tile"><view class="icon ClipboardList"/></view>
+        <view class="info"><view class="strong">{{item.code}}</view>共 {{item.items.length}} 件</view>
+        <button wx:if="{{!draft}}" class="link" data-kind="receive" data-order="{{item.code}}" bindtap="create">核对签收</button>
+      </view>
+      <view class="hint" wx:if="{{!shop.orders.length}}">暂无待签收交接单</view>
+    </block>
+    <block wx:else>
+      <view class="title">本店库存与流水</view>
+      <input value="{{keyword}}" bindinput="search" placeholder="{{filter==='history'?'搜索单件号、单号、操作或经办人':'搜索单件号、批次、款式或销售单号'}}"/>
+      <view class="filters">
+        <button data-tab="records" class="{{!filter?'selected':''}}" bindtap="navigate">全部</button>
+        <button data-tab="records" data-filter="available" class="{{filter==='available'?'selected':''}}" bindtap="navigate">可售</button>
+        <button data-tab="records" data-filter="sold" class="{{filter==='sold'?'selected':''}}" bindtap="navigate">已售</button>
+        <button data-tab="records" data-filter="returned" class="{{filter==='returned'?'selected':''}}" bindtap="navigate">待验</button>
+        <button data-tab="records" data-filter="history" class="{{filter==='history'?'selected':''}}" bindtap="navigate">流水</button>
+      </view>
+      <block wx:if="{{filter==='history'}}">
+        <view class="record" wx:for="{{events}}" wx:key="index">
+          <view class="info"><view class="strong">{{item.token}} · {{item.label}}</view>
+            <view wx:if="{{item.order}}"><text selectable>单号 {{item.order}}</text></view>
+            {{item.at}} · {{item.operator}}<view wx:if="{{item.reason}}">{{item.reason}}</view>
+          </view>
+        </view>
+        <view class="empty" wx:if="{{!events.length}}">暂无匹配流水</view>
+      </block>
+      <block wx:else>
+        <view class="record" wx:for="{{stockList}}" wx:key="token">
+          <view class="info">
+            <view class="strong"><text selectable>{{item.token}}</text></view>
+            {{item.style}} · {{item.lot}} · {{item.label}}
+            <view wx:if="{{item.order}}"><text selectable>{{item.state==='transit'?'交接单':'销售单'}} {{item.order}}</text></view>
+          </view>
+          <button class="link" wx:if="{{!draft&&item.sellable}}" data-kind="sell" data-token="{{item.token}}" bindtap="create">销售</button>
+          <button class="link" wx:if="{{!draft&&item.state==='sold'}}" data-kind="return" data-token="{{item.token}}" bindtap="create">退货</button>
+        </view>
+        <view class="empty" wx:if="{{!stockList.length}}">暂无匹配单件</view>
+      </block>
+    </block>
+  </block>
+  <block wx:if="{{!shop&&tab==='home'}}">
+    <view class="panel stats">
+      <button data-tab="records" data-filter="pending" bindtap="navigate"><view class="caption"><view class="icon Clock3"/>待企业审核</view><view><text class="num">{{pending}}</text> 笔</view></button>
+      <button data-tab="records" data-filter="approved" bindtap="navigate"><view class="caption"><view class="icon ClipboardCheck"/>已确认</view><view><text class="num">{{approved}}</text> 笔</view></button>
+    </view>
+    <block wx:if="{{!draft}}">
+      <view class="actions">
+        <button class="primary" data-kind="{{job.kind}}" bindtap="create"><view class="icon Plus"/>{{job.action}}</button>
+        <button class="second" data-kind="{{job.kind}}" bindtap="scan"><view class="icon ScanLine"/>{{job.steps?'扫码投料':role==='collector'?'扫码收购':'扫码填批次'}}</button>
+      </view>
+      <view class="actions" wx:if="{{role==='factory'}}">
+        <view class="hint">报工仅登记作业，不扣料</view>
+        <button class="second" data-kind="report" bindtap="create"><view class="icon ClipboardCheck"/>仅报工</button>
+      </view>
+    </block>
+    <view class="draft" wx:else>
+      <button class="primary" bindtap="create">{{draft.sent?'核对提交结果':'继续草稿'}} · {{draft.kind?job.action:'简易登记'}}</button>
+      <view class="help">{{draft.sent?'请求已发出，请检查记录或原单重试。':'草稿已保留在本机，尚未入账。完成或丢弃后可新建单据。'}}</view>
+    </view>
+    <view class="tools" wx:if="{{role==='herder'}}">
+      <button data-tab="records" data-filter="rejected" bindtap="navigate"><view class="icon ListChecks"/>退回记录</button>
+      <button data-tab="records" bindtap="navigate"><view class="icon Search"/>查批次</button>
+      <button data-tab="me" bindtap="navigate"><view class="icon UserRound"/>岗位信息</button>
+    </view>
+    <view class="tools" wx:else>
+      <button data-tab="records" data-filter="pending" bindtap="navigate"><view class="tile"><view class="icon ListChecks"/></view>待审记录</button>
+      <button data-tab="records" data-filter="approved" bindtap="navigate"><view class="tile"><view class="icon Check"/></view>已确认</button>
+      <button data-tab="records" bindtap="navigate"><view class="tile"><view class="icon Search"/></view>查批次</button>
+      <button data-tab="me" bindtap="navigate"><view class="tile"><view class="icon UserRound"/></view>岗位信息</button>
+    </view>
+    <view class="bar">
+      <view class="heading">最近{{job.label}}</view>
+      <button class="more" data-tab="records" bindtap="navigate">全部记录<view class="icon ChevronRight"/></button>
+    </view>
+  </block>
+  <block wx:if="{{!shop&&tab==='records'}}">
+    <view class="title">{{job.name}}记录</view>
+    <input type="text" value="{{keyword}}" bindinput="search" placeholder="{{role==='herder'?'搜索抓绒批号或登记内容':'搜索批次、单件号或记录内容'}}"/>
+    <view class="filters">
+      <button data-tab="records" class="{{!filter?'selected':''}}" bindtap="navigate">全部</button>
+      <button data-tab="records" data-filter="pending" class="{{filter==='pending'?'selected':''}}" bindtap="navigate">待审核</button>
+      <button data-tab="records" data-filter="approved" class="{{filter==='approved'?'selected':''}}" bindtap="navigate">已确认</button>
+      <button data-tab="records" data-filter="rejected" class="{{filter==='rejected'?'selected':''}}" bindtap="navigate">已退回</button>
+    </view>
+  </block>
+  <block wx:if="{{!shop&&tab!=='me'}}">
+    <block wx:for="{{visible}}" wx:key="id">
+      <view class="record">
+        <view class="tile"><view class="icon {{job.icon}}"/></view>
+        <view class="info">
+          <view class="strong">{{item.lot}}</view><view>{{item.description}}</view><view>{{item.step?item.step+' · ':''}}{{item.date}}</view>
+          <button class="link" wx:if="{{item.items.length}}" data-id="{{item.id}}" bindtap="toggleItems">{{expandedId===item.id?'收起':'查看'}} {{item.items.length}} 个单件编号</button>
+        </view>
+        <view class="status {{item.status}}">{{item.label}}</view>
+      </view>
+      <view wx:if="{{item.status==='rejected'}}" class="rejection">
+        <view>退回原因 · {{item.reason||'请联系审核人核对'}}</view>
+        <view>核对后可在工作台重新登记{{role==='collector'?'收购单':'，可沿用原批号'}}。</view>
+      </view>
+      <view class="serials" wx:if="{{expandedId===item.id}}">
+        <text wx:for="{{expandedItems}}" wx:key="*this" selectable>{{item}}</text>
+      </view>
+    </block>
+    <view class="empty" wx:if="{{!visible.length}}">
+      <view class="icon FileText"/>{{refreshing?'正在读取记录':!online?'请连接本地服务':keyword||filter?'没有符合条件的记录':'还没有'+job.label}}
+    </view>
+  </block>
+  <block wx:if="{{tab==='me'}}">
+    <view class="title">{{profile.name}} · {{job.name}}</view>
+    <view class="panel profile">
+      <view class="bar">工作站点<text>{{profile.site}}</text></view>
+      <view class="bar">数据范围<text>{{shop?'本店交接、库存与流水':'本人单据 · 岗位可用批次'}}</text></view>
+      <view class="bar">当前轮次<text>{{round||'未连接'}}</text></view>
+      <button class="second" bindtap="refresh">刷新同步状态</button>
+    </view>
+    <view class="help" wx:if="{{role==='herder'}}">本机按员工账号保存抓绒草稿。提交后由企业审核，退回原因可在记录中查看。</view>
+    <view class="help" wx:elif="{{shop}}">签收、销售与退货确认后即时入账。退回的单件由企业验收，验收前不可再次销售。</view>
+    <view class="help" wx:else>本机按员工账号和岗位保存草稿。提交后由企业审核。{{role==='collector'?'仅已确认的收购单计入大厅收绒量。':'审核通过后扣减库存。'}}</view>
+    <button class="second" bindtap="logout">退出登录</button>
+  </block>
+</view>
+<view class="nav {{role==='herder'?'pasture':''}}">
+  <button class="{{tab==='home'?'active':''}}" data-tab="home" bindtap="navigate"><view class="icon House"/>工作台</button>
+  <button class="{{tab==='records'?'active':''}}" data-tab="records" bindtap="navigate"><view class="icon ClipboardList"/>记录</button>
+  <button class="{{tab==='me'?'active':''}}" data-tab="me" bindtap="navigate"><view class="icon UserRound"/>我的</button>
+</view>
+<view wx:if="{{editing}}" class="shade" bindtap="close"/>
+<view wx:if="{{editing}}" class="sheet {{role==='herder'?'pasture':''}}">
+  <view class="bar sheet-title"><view class="heading">{{shop?titles[draft.kind]:!draft.kind&&role==='factory'?'仅报工':job.action}}</view><button bindtap="close" class="close" aria-label="保存草稿并关闭"><view class="icon X"/></button></view>
+  <scroll-view scroll-y class="sheet-body">
+    <view class="form">
+      <view class="help">{{draft.sent?'请求已发出，核对记录后可原单重试':'本机草稿，未入账'}} · 演示数据</view>
+      <block wx:if="{{shop}}">
+        <view class="strong">{{profile.site}}</view>
+        <view class="bar source">{{draft.kind==='receive'?'交接单号':'单件编号'}}<button wx:if="{{!draft.sent}}" class="link" bindtap="scan"><view class="icon ScanLine"/>扫码</button></view>
+        <block wx:if="{{draft.kind==='receive'}}">
+          <input value="{{draft.order}}" disabled="{{draft.sent}}" data-field="order" maxlength="80" bindinput="edit" placeholder="手输交接单号或扫在途单件"/>
+          <view class="hint">整单核对后签收。数量或编号不符时，请联系企业撤销发货。</view>
+          <block wx:if="{{shipment}}">
+            <view class="subsection">应收 {{shipment.items.length}} 件</view>
+            <view class="serials"><text wx:for="{{shipment.items}}" wx:key="*this" selectable>{{item}}</text></view>
+          </block>
+          <view wx:elif="{{draft.order}}" class="warning">本店无此待签收单，请核对单号和记录。</view>
+        </block>
+        <block wx:else>
+          <input value="{{draft.token}}" disabled="{{draft.sent}}" data-field="token" maxlength="80" bindinput="edit" placeholder="扫描吊牌或输入单件号"/>
+          <view wx:if="{{piece}}" class="material preview">
+            <view class="strong">{{piece.style}} · {{piece.label}}</view>
+            <view>成衣批 {{piece.lot}}</view>
+            <view wx:if="{{piece.order&&piece.state==='sold'}}"><text selectable>销售单号 {{piece.order}}</text></view>
+          </view>
+          <view wx:elif="{{draft.token}}" class="hint">本店未查到该单件</view>
+          <block wx:if="{{draft.kind==='return'}}">
+            <view class="label">原销售单号</view>
+            <input value="{{draft.order}}" data-field="order" disabled="{{draft.sent}}" maxlength="80" bindinput="edit" placeholder="核对销售凭证并填写"/>
+            <view class="label">退货原因</view>
+            <input value="{{draft.reason}}" data-field="reason" disabled="{{draft.sent}}" maxlength="120" bindinput="edit" placeholder="填写实际原因"/>
+            <view class="hint">退回后该单件进入待验状态，企业验收前不可销售。</view>
+          </block>
+          <view class="hint" wx:else>请核对实物、款式与单件状态。确认后立即登记销售。</view>
+        </block>
+      </block>
+      <block wx:else>
+      <view class="label">{{role==='herder'?'牧场或来源主体':job.steps?'车间或工位':'收购站点'}}</view>
+      <input data-field="site" value="{{draft.site}}" maxlength="40" disabled="{{draft.sent}}" bindinput="edit"/>
+      <block wx:if="{{draft.kind}}">
+        <view class="label">作业日期</view>
+        <picker mode="date" value="{{draft.date}}" data-field="date" disabled="{{draft.sent}}" bindchange="edit">
+          <view class="fieldValue bar">{{draft.date}}<view class="icon ChevronRight"/></view>
+        </picker>
+      </block>
+      <block wx:if="{{role==='collector'}}">
+        <view class="filters" wx:if="{{draft.kind==='receipt'}}">
+          <button class="{{!draft.linked?'selected':''}}" data-mode="external" bindtap="switchSource">外部来源</button>
+          <button class="{{draft.linked?'selected':''}}" data-mode="linked" bindtap="switchSource">关联抓绒批</button>
+        </view>
+        <block wx:if="{{draft.linked}}">
+          <view class="bar source">
+            <view>已审核抓绒批</view>
+            <picker wx:if="{{available.length}}" range="{{available}}" range-key="title" disabled="{{draft.sent}}" bindchange="pickLot"><view class="link">从库存选择</view></picker>
+            <button class="link" wx:if="{{!available.length}}" bindtap="refresh">刷新库存</button>
+            <button class="link" bindtap="scan">扫码</button>
+          </view>
+          <input data-field="source_lot" value="{{draft.source_lot}}" disabled="{{draft.sent}}" maxlength="40" placeholder="输入已审核的抓绒批号" bindinput="edit"/>
+          <view class="hint">{{sourceHint||(available.length?'可按批次余量分次收购':'暂无可用抓绒批，请先核对审核状态')}}</view>
+        </block>
+        <block wx:else>
+          <view class="label">来源牧场或主体</view>
+          <input data-field="source" value="{{draft.source}}" maxlength="40" disabled="{{draft.sent}}" placeholder="已登记的批次请使用关联抓绒批" bindinput="edit"/>
+        </block>
+        <block wx:if="{{draft.kind==='receipt'}}">
+          <view class="label">交接人</view>
+          <input data-field="operator" value="{{draft.operator}}" maxlength="40" disabled="{{draft.sent}}" placeholder="填写交接人姓名" bindinput="edit"/>
+        </block>
+        <view class="actions">
+          <view class="field"><view class="label">毛重（kg）</view><input type="digit" data-field="gross" value="{{draft.gross}}" disabled="{{draft.sent}}" placeholder="0.000" bindinput="edit"/></view>
+          <view class="field"><view class="label">皮重（kg）</view><input type="digit" data-field="tare" value="{{draft.tare}}" disabled="{{draft.sent}}" placeholder="0.000" bindinput="edit"/></view>
+        </view>
+        <view class="bar net">实收净重<text>{{net||'—'}} kg</text></view>
+      </block>
+      <block wx:elif="{{draft.inputs}}">
+        <view class="actions">
+          <view class="field"><view class="label">工单号</view><input data-field="order" maxlength="40" value="{{draft.order}}" disabled="{{draft.sent}}" placeholder="填写工单号" bindinput="edit"/></view>
+          <view class="field"><view class="label">班组或设备</view><input data-field="team" maxlength="40" value="{{draft.team}}" disabled="{{draft.sent}}" placeholder="填写作业班组" bindinput="edit"/></view>
+        </view>
+        <block wx:if="{{role==='factory'}}">
+          <view class="label">加工工序</view>
+          <picker range="{{steps}}" data-field="step" value="{{stepIndex}}" bindchange="edit" disabled="{{draft.sent}}">
+            <view class="fieldValue bar">{{draft.step}}<view class="icon ChevronRight"/></view>
+          </picker>
+        </block>
+        <view class="bar subsection"><view>投入批次</view><button bindtap="refresh" class="link"><view class="icon RefreshCw"/>刷新库存</button></view>
+        <view class="hint">仅可投入已放行的{{job.stage}}批。{{role==='factory'?'并批须投入至少两批。':''}}</view>
+        <view class="hint" wx:if="{{!online||!available.length}}">{{online?'暂无可用批次，请核对审核和放行状态。':'库存待联网核实。'}}</view>
+        <view class="material" wx:for="{{draft.inputs}}" wx:key="key">
+          <view class="bar source">
+            <view>原料 {{index+1}}</view>
+            <picker wx:if="{{available.length}}" data-index="{{index}}" range="{{available}}" range-key="title" bindchange="pickLot" disabled="{{draft.sent}}"><view class="link">从库存选择</view></picker>
+            <button class="link" bindtap="scan" data-index="{{index}}">扫码</button>
+            <button class="link remove" wx:if="{{draft.inputs.length>1}}" data-index="{{index}}" bindtap="removeInput">移除</button>
+          </view>
+          <view class="bar">
+            <input class="field" value="{{item.lot}}" disabled="{{draft.sent}}" data-field="lot" data-index="{{index}}" maxlength="40" bindinput="editInput" placeholder="投入批号"/>
+            <input class="field" value="{{item.amount}}" disabled="{{draft.sent}}" data-field="amount" data-index="{{index}}" type="digit" bindinput="editInput" placeholder="投入量 (kg)"/>
+          </view>
+          <view class="hint" wx:if="{{item.lot}}">{{inputHints[index]}}</view>
+        </view>
+        <view class="bar">
+          <button class="link" wx:if="{{!draft.sent}}" bindtap="addInput">＋ 添加投入批</button>
+          <view class="caption">投入合计 {{total}} kg</view>
+        </view>
+        <view class="subsection">{{role==='factory'?'无毛绒产出':role==='spinner'?'纱线产出':'下线成衣'}}</view>
+        <block wx:if="{{role==='spinner'}}">
+          <view class="actions">
+            <view class="field"><view class="label">纱支</view><input data-field="yarn_count" value="{{draft.yarn_count}}" maxlength="40" disabled="{{draft.sent}}" bindinput="edit" placeholder="例如 26 Nm"/></view>
+            <view class="field"><view class="label">股数</view><input data-field="plies" value="{{draft.plies}}" type="number" maxlength="8" disabled="{{draft.sent}}" bindinput="edit" placeholder="例如 2"/></view>
+          </view>
+          <view class="label">色号</view>
+          <input data-field="color" value="{{draft.color}}" maxlength="40" disabled="{{draft.sent}}" bindinput="edit"/>
+        </block>
+        <block wx:if="{{role==='garment'}}">
+          <view class="label">织造说明（选填）</view>
+          <input data-field="weaving" value="{{draft.weaving}}" maxlength="40" disabled="{{draft.sent}}" bindinput="edit" placeholder="机型、针数或织造工艺"/>
+        </block>
+        <view class="label">新输出批号</view>
+        <input data-field="lot" value="{{draft.lot}}" maxlength="40" disabled="{{draft.sent}}" placeholder="输入新的批次编号" bindinput="edit"/>
+        <view wx:if="{{draft.kind==='process'}}" class="actions">
+          <view class="field"><view class="label">产出量（kg）</view><input data-field="qty" type="digit" value="{{draft.qty}}" disabled="{{draft.sent}}" placeholder="0.000" bindinput="edit"/></view>
+          <view class="field"><view class="label">损耗（kg）</view><input data-field="loss" type="digit" value="{{draft.loss}}" disabled="{{draft.sent}}" placeholder="0.000" bindinput="edit"/></view>
+        </view>
+        <block wx:else>
+          <view class="actions">
+            <view class="field"><view class="label">款号</view><input data-field="style" value="{{draft.style}}" maxlength="40" disabled="{{draft.sent}}" bindinput="edit"/></view>
+            <view class="field"><view class="label">完成件数</view><input data-field="qty" type="number" maxlength="3" value="{{draft.qty}}" disabled="{{draft.sent}}" placeholder="1–200 件" bindinput="edit"/></view>
+          </view>
+          <view class="actions">
+            <view class="field"><view class="label">颜色</view><input data-field="color" value="{{draft.color}}" maxlength="40" disabled="{{draft.sent}}" bindinput="edit"/></view>
+            <view class="field"><view class="label">尺码</view><input data-field="size" value="{{draft.size}}" maxlength="40" disabled="{{draft.sent}}" bindinput="edit"/></view>
+          </view>
+        </block>
+        <view class="help">{{draft.kind==='process'?'产出和损耗之和须等于投入合计。':'成衣按件登记，审核后在记录中查看单件编号。'}}审核通过后才扣减库存。</view>
+      </block>
+      <block wx:else>
+        <view wx:if="{{role==='factory'}}" class="hint">仅登记作业记录，不扣减库存。</view>
+        <view class="label">{{role==='herder'?'羊群或来源说明':'生产工序'}}</view>
+        <input wx:if="{{draft.kind==='shear'}}" data-field="herd" value="{{draft.herd}}" maxlength="40" disabled="{{draft.sent}}" placeholder="填写羊群编号或来源说明" bindinput="edit"/>
+        <picker wx:else range="{{job.options}}" value="{{draft.option}}" data-field="option" bindchange="edit" disabled="{{draft.sent}}">
+          <view class="fieldValue bar">{{job.options[draft.option]}}<view class="icon ChevronRight"/></view>
+        </picker>
+        <view class="label">{{job.label}}编号</view>
+        <input data-field="lot" value="{{draft.lot}}" maxlength="40" disabled="{{draft.sent}}" placeholder="输入批次编号" bindinput="edit"/>
+        <view class="label">{{job.unit}}（kg）</view>
+        <input type="digit" data-field="weight" value="{{draft.weight}}" disabled="{{draft.sent}}" placeholder="0.000" bindinput="edit"/>
+        <view class="label">备注（选填）</view>
+        <input data-field="remark" value="{{draft.remark}}" maxlength="60" disabled="{{draft.sent}}" placeholder="{{role==='herder'?'补充本批抓绒情况':'凭证编号或操作说明'}}" bindinput="edit"/>
+      </block>
+      <block wx:if="{{draft.kind==='shear'||draft.kind==='receipt'}}">
+        <view class="label">凭证编号</view>
+        <input data-field="proof" value="{{draft.proof}}" maxlength="40" disabled="{{draft.sent}}" placeholder="填写对应的登记单或交接凭证编号" bindinput="edit"/>
+      </block>
+      </block>
+    </view>
+  </scroll-view>
+  <view class="sheet-actions">
+    <view class="warning" aria-role="alert" wx:if="{{error}}">{{error}}</view>
+    <view class="warning" wx:if="{{!draft.round}}">未关联演示轮次，请联网核对草稿归属后再提交。</view>
+    <view class="submit-row">
+      <button class="primary" wx:if="{{!draft.sent&&draft.kind==='sell'&&piece&&!piece.sellable}}" disabled>暂不能销售</button>
+      <button wx:else class="primary" bindtap="submit" disabled="{{busy}}" loading="{{busy}}">{{!draft.round?'在线核对轮次':draft.sent?'原单重试':shop?titles[draft.kind]:'提交企业审核'}}</button>
+      <button class="drop" bindtap="discard" disabled="{{busy}}">丢弃草稿</button>
+    </view>
+  </view>
+</view>
+</block>

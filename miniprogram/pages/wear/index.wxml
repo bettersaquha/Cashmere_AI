@@ -1,0 +1,34 @@
+<page-meta page-style="{{pageStyle}}"/>
+<view class="pad">
+  <view wx:if="{{loading}}" class="caption start">正在读取衣物…</view>
+  <view wx:if="{{loading?false:!p}}"><view class="headline start">{{error||'仅本人已购衣物可回访'}}</view><button class="primary" bindtap="wallet">返回绒柜</button></view>
+  <view wx:if="{{p}}">
+    <view class="product"><image class="thumb" src="/assets/{{p.photo}}.jpg"/><view class="grow">{{p.name}} · {{p.color}}<view class="caption">{{p.id}}　成品批 {{p.batch}}</view><view class="tiny">购于 {{p.sold}} · 模拟订单</view></view></view>
+    <view class="section start">穿着回访</view>
+    <view class="options"><button wx:for="{{stages}}" wx:key="key" class="option {{stage===item.key?'chosen':''}}" data-stage="{{item.key}}" bindtap="switchStage" disabled="{{busy}}">{{item.label}}</button></view>
+    <view wx:if="{{!note||editing}}">
+      <view class="caption">{{hasCoupon?'这笔购买已领过演示券，补充反馈不会重复发券。':'按实际感受填写。每笔购买只发一张九折演示券，与评价好坏无关。'}}</view>
+      <view wx:for="{{questions}}" wx:key="label" wx:for-index="qi" wx:for-item="q" class="question">
+        <view>{{q.label}}</view>
+        <view class="options"><button hover-class="pressed" wx:for="{{q.options}}" wx:key="*this" class="option {{answers[qi]===item?'chosen':''}}" data-i="{{qi}}" data-value="{{item}}" bindtap="choose">{{item}}</button></view>
+      </view>
+      <view class="question"><view>发生部位与感受（选填）</view>
+        <input class="remark" maxlength="120" value="{{remark}}" bindinput="remark" disabled="{{busy}}" placeholder="例如袖口起球，请勿填写个人信息"/>
+      </view>
+      <view class="caption">{{offline?'本地演示 · 记录只保留在本机。':'模拟回访将提交给品牌，供核对批次和工序。'}}</view>
+      <view class="error" wx:if="{{error}}">{{error}}</view>
+      <button hover-class="pressed" class="primary" bindtap="save" loading="{{busy}}" disabled="{{busy}}">{{editing?'保存修改':'提交穿着反馈'}}</button>
+      <button wx:if="{{editing}}" bindtap="cancel" disabled="{{busy}}">取消修改</button>
+    </view>
+    <view wx:if="{{note? !editing : false}}" class="reveal">
+      <view class="headline start">已记录这次穿着感受</view>
+      <view class="caption">{{note.stageName}} · {{note.date}} · 第 {{note.revision}} 版</view>
+      <view class="row line" wx:for="{{questions}}" wx:key="label"><text class="grow">{{item.label}}</text><text class="accent">{{note.answers[index]}}</text></view>
+      <view wx:if="{{note.remark}}" class="row">{{note.remark}}</view>
+      <view class="caption">反馈关联 {{p.id}} 与成品批 {{p.batch}}，供品牌复查。感受本身不能确定问题原因。</view>
+      <button class="primary" bindtap="edit">补充或修改</button>
+      <button class="row line" bindtap="report">我的修改记录<image class="mini" src="/assets/ChevronRight.png"/></button>
+      <button class="row line" data-type="coupons" bindtap="library">查看回购优惠<image class="mini" src="/assets/ChevronRight.png"/></button>
+    </view>
+  </view>
+</view>

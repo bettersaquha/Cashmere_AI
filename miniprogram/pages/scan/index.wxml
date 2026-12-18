@@ -1,0 +1,10 @@
+<page-meta page-style="{{pageStyle}}"/>
+<view class="pad">
+  <view class="headline start">查看衣物来路</view><view class="body">扫描吊牌或洗标上的二维码。扫码只记录浏览，不会新增购买记录。</view>
+  <button hover-class="pressed" class="primary" bindtap="camera"><image class="ic" src="/assets/scanner.png"/>打开扫一扫</button>
+  <view class="line row"><input class="grow" placeholder="输入编号，如 G-0286" value="{{code}}" bindinput="input" confirm-type="search" bindconfirm="search"/><button class="inline" bindtap="search">查询</button></view>
+  <view class="error" wx:if="{{error}}">{{error}}</view>
+  <view class="section start">试扫演示吊牌</view>
+  <view wx:if="{{offline}}" class="caption">本地模拟样例 · 未连接演示服务</view>
+  <button hover-class="pressed" wx:for="{{items}}" wx:key="id" class="product" bindtap="choose" data-id="{{item.id}}"><image class="thumb" src="/assets/{{item.photo}}.jpg"/><view class="grow">{{item.name}}<view class="caption">{{item.id}} · {{item.batch}}</view></view><text class="tiny">{{item.sold?'我的衣物':'样衣'}}</text><image class="mini" src="/assets/ChevronRight.png"/></button>
+</view>

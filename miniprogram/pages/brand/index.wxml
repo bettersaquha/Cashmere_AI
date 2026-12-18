@@ -1,0 +1,26 @@
+<page-meta page-style="{{pageStyle}}"/>
+<view class="brand-home home-{{themeId}}">
+  <view class="pasture">
+    <image class="fill" mode="aspectFill" src="/assets/field.jpg" aria-label="草原上的绒山羊，演示图片"/>
+    <view class="fill pasture-blur" aria-hidden="true">
+      <image class="fill" mode="aspectFill" src="/assets/field.jpg"/>
+    </view>
+    <view class="pasture-fade" aria-hidden="true"></view>
+    <view class="wordmark">
+      <view class="word">鄂尔多斯</view>
+      <view class="subword">CASHMERE</view>
+    </view>
+  </view>
+  <view class="home-actions">
+    <button hover-class="pressed" bindtap="wallet" aria-label="绒暖小橱，打开我的绒柜">
+      <image class="home-icon" src="/assets/Shirt.png" aria-hidden="true"/>
+      <text>绒暖小橱</text>
+    </button>
+    <view class="home-divider" aria-hidden="true"></view>
+    <button hover-class="pressed" bindtap="scan" aria-label="溯源查询，打开相机扫码">
+      <image class="home-icon" src="/assets/ScanLine.png" aria-hidden="true"/>
+      <text>溯源查询</text>
+    </button>
+  </view>
+  <view class="home-signature">鄂尔多斯，温暖全世界</view>
+</view>

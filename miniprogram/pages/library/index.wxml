@@ -1,0 +1,38 @@
+<page-meta page-style="{{pageStyle}}"/>
+<view class="pad">
+  <view wx:if="{{loading}}" class="caption start">正在读取…</view>
+  <view wx:if="{{type==='care'}}">
+    <view class="headline start">羊绒衣物护理</view>
+    <view class="caption">共 {{entries.length}} 条 · 请以衣物上的洗护标签为准</view>
+    <view class="start">
+      <view wx:for="{{entries}}" wx:key="title">
+        <button class="row line" hover-class="pressed" bindtap="toggle" data-index="{{index}}" aria-expanded="{{openIndex===index}}">
+          <text class="grow">{{item.title}}</text><image class="mini" src="/assets/{{openIndex===index?'Minus':'Plus'}}.png"/>
+        </button>
+        <view class="body reveal" wx:if="{{openIndex===index}}">{{item.body}}</view>
+      </view>
+    </view>
+  </view>
+  <view wx:if="{{type==='owned' && !loading}}">
+    <view class="caption start" wx:if="{{!entries.length}}">暂无已购衣物</view>
+    <button wx:for="{{entries}}" wx:key="id" class="product" hover-class="pressed" bindtap="detail" data-id="{{item.id}}">
+      <image class="thumb" mode="aspectFill" src="/assets/{{item.photo}}.jpg"/>
+      <view class="grow">{{item.name}}<view class="caption">{{item.color}} · {{item.id}}</view><view class="tiny">购于 {{item.sold}}</view></view>
+      <image class="mini" src="/assets/ChevronRight.png"/>
+    </button>
+    <button class="inline start" data-type="help" bindtap="library" hover-class="pressed"><image class="mini" src="/assets/CircleHelp.png"/>绒柜与回访说明</button>
+  </view>
+  <view wx:if="{{type==='help'}}">
+    <view class="section start">扫码后会自动加入绒柜吗？</view><view class="body">扫码只会留下浏览记录，可在绒柜右上角查看或清空。本地演示账户的四件已购衣物都可以从详情页提交穿着回访。</view>
+    <view class="section start">吊牌剪掉后怎么找？</view><view class="body">从绒柜打开衣物，按颜色和洗标编号核对。也可以扫描洗标上的码。</view>
+    <view class="section start">回访后能领几次优惠？</view><view class="body">首穿、满一年、两至三年都可记录。同一阶段可补充修改，每笔购买最多一张演示券。评价好坏不影响领取，券不能用于实际交易。</view>
+    <view class="caption start">当前为虚构数据和临时配图，未连接真实订单。</view>
+  </view>
+  <view wx:if="{{!loading && (type==='notes'||type==='coupons')}}">
+    <view wx:if="{{!entries.length}}"><view class="headline start">{{type==='notes'?'还没有穿着记录':'还没有优惠券'}}</view><view class="body">从绒柜选择已购衣物，为相应阶段填写穿着反馈。</view><button hover-class="pressed" class="primary" bindtap="wallet">挑一件衣物</button></view>
+    <view wx:for="{{entries}}" wx:key="uid">
+      <button hover-class="pressed" wx:if="{{type==='notes'}}" class="product" data-stage="{{item.stage}}" data-id="{{item.id}}" bindtap="record"><image class="thumb" src="/assets/{{item.p.photo}}.jpg"/><view class="grow">{{item.p.name}} · {{item.id}}<view class="caption">{{item.stageName}} · {{item.date}} · 第 {{item.revision}} 版</view></view><image class="mini" src="/assets/ChevronRight.png"/></button>
+      <view wx:if="{{type==='coupons'}}" class="coupon"><view class="line"><view class="headline">新品九折券</view><text class="tiny">演示券</text></view><view class="body">{{item.p.name}} · {{item.id}} 回访礼</view><view class="stamp">{{item.coupon}}</view><view class="tiny">仅供演示，无法用于实际交易</view></view>
+    </view>
+  </view>
+</view>

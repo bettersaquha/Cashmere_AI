@@ -1,0 +1,9 @@
+<view wx:if="{{activeTab==='me'}}" aria-hidden="true" class="nav-fade" style="background:linear-gradient(to bottom,transparent,{{paper}} 26px)"></view>
+<view class="closet-nav" style="background-color:{{barColor}}">
+  <button wx:for="{{entries}}" wx:key="key" class="nav-item {{item.key===activeTab?'here':''}}"
+    style="background-color:{{item.key===activeTab?accent:'transparent'}}"
+    hover-class="nav-pressed" data-page="{{item.key}}" bindtap="selectTab"
+    aria-label="{{item.label}}" aria-current="{{item.key===activeTab?'page':'false'}}">
+    <image class="nav-icon" src="/assets/{{item.icon}}{{item.key===activeTab?'-charcoal':''}}.png"/>
+  </button>
+</view>

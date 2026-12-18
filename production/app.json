@@ -1,0 +1,10 @@
+{
+  "pages": ["pages/work/index"],
+  "window": {
+    "navigationBarTitleText": "芯元织造 · 生产采集",
+    "navigationBarBackgroundColor": "#FFFFFF",
+    "navigationBarTextStyle": "black",
+    "backgroundTextStyle": "dark",
+    "enablePullDownRefresh": true
+  }
+}
