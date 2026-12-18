@@ -29,7 +29,7 @@ export async function loadLayer(scope:string,signal:AbortSignal,sales=false):Pro
   const key=leaf(scope)?parent(scope):scope
   let data=cache.get(key)
   if(!data){
-    const res=await fetch(key==='world'?worldUrl:'/atlas/'+key+'.json',{signal})
+    const res=await fetch(key==='world'?worldUrl:'./atlas/'+key+'.json',{signal})
     if(!res.ok)throw Error('边界文件加载失败')
     const raw=await res.json()
     data=key==='world'?world(raw.features):key==='CN'?{shapes:raw.cities,outlines:raw.outlines}:{shapes:raw}

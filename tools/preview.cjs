@@ -20,6 +20,27 @@ const js=app.pages.map(path=>'factories['+JSON.stringify(path)+']=()=>{'+read(pa
 let preview=fs.readFileSync('tools/shell.html','utf8').replace('/*THEME*/',()=>css).replace('/*DATA*/',()=> 'const defs='+JSON.stringify(defs)+',titles='+JSON.stringify(pages)+',assets='+JSON.stringify(data)+',tabs='+JSON.stringify(app.tabBar.list)+';').replace('/*STORE*/',()=>read('store.js')).replace('/*PAGES*/',()=>js)
 preview=preview.replace('/*PALETTES*/',()=>read('theme.js'))
 preview=preview.replace('/*TABBAR*/',()=>read('custom-tab-bar/index.js'))
+if(process.argv.includes('--pages')){
+ const out='deploy/pages/dist/'
+ const records=JSON.parse(fs.readFileSync(out+'business.json','utf8'))
+ delete records['/ops']
+ // Round zero keeps feedback and coupons local to the browser.
+ for(const entry of Object.values(records))entry.round=0
+ preview=preview.replace("const wx={",()=>`const samples=${JSON.stringify(records).replaceAll('<','\\u003c')};
+ const wx={
+   request({url,success}){
+     const path=url.split('/api/v1')[1]
+     const data=path==='/demo'?{round:0}:path==='/public/visits'?{}:samples[path]
+     success(data?{statusCode:200,data}:{statusCode:404,data:{detail:'未找到该演示编号'}})
+   },`)
+   .replace('http://127.0.0.1:8765/api/v1','/api/v1')
+   .replace("'G-0321');result?", "'G-0286');result?")
+   .replace('offline:!catalog.round,cloudTest','offline:false,cloudTest')
+   .replace('xy-demo-1','pages-cashmere-demo-1')
+ fs.writeFileSync(out+'consumer.html',preview)
+ require('../deploy/pages/production.cjs')
+ return
+}
 fs.writeFileSync('小程序预览.html',preview)
 const {palettes}=require('../miniprogram/theme')
 fs.writeFileSync('themes.html',fs.readFileSync('tools/compare.html','utf8')

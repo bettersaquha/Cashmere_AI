@@ -10,6 +10,7 @@ import Panels from './components/Panels.vue'
 import Landscape from './components/Landscape.vue'
 
 const {latest:s,status}=useDashboard()
+const showcase=import.meta.env.MODE==='pages'
 const scope=ref('CN')
 const metric=ref<'sales'|'scan'>('sales')
 const isSales=computed(()=>metric.value==='sales')
@@ -26,6 +27,7 @@ const now=ref(Date.now())
 const state=computed(()=>{
   if(status.value==='retry')return '断线重连中'
   if(!s.value)return '连接中'
+  if(showcase)return '演示快照'
   if(now.value-Date.parse(s.value.metrics_at)>6000)return '汇总延迟'
   return '实时'
 })
@@ -51,7 +53,7 @@ onBeforeUnmount(()=>{window.clearInterval(timer);document.removeEventListener('f
           <Glyph :name="key"/>{{text}}
         </button>
       </nav>
-      <div class="head-info"><Weather/><time>{{date.format(now).replaceAll('/','.')}} <b>{{clock.format(now)}}</b></time>
+      <div class="head-info"><Weather v-if="!showcase"/><time>{{date.format(now).replaceAll('/','.')}} <b>{{clock.format(now)}}</b></time>
         <button @click="toggle" :aria-label="full?'退出全屏':'全屏'" :title="full?'退出全屏':'全屏'"><Glyph :name="full?'exit':'full'"/></button>
       </div>
     </header>
@@ -76,8 +78,8 @@ onBeforeUnmount(()=>{window.clearInterval(timer);document.removeEventListener('f
     </div>
     <footer>
       <span :class="{warning:state!=='实时'}"><i></i>模拟数据 · {{state==='实时' && s?.is_historical?'历史回看':state}}</span>
-      <span>仅计市区已归属销量　·　每 2 秒更新　·　{{s?clock.format(Date.parse(s.metrics_at)):'等待汇总'}}</span>
-      <span>天气 <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>　 地形 NASA / GEBCO</span>
+      <span>仅计市区已归属销量　·　{{showcase?'快照时间':'每 2 秒更新'}}　·　{{s?clock.format(Date.parse(s.metrics_at)):'等待汇总'}}</span>
+      <span><template v-if="!showcase">天气 <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>　 </template>地形 NASA / GEBCO</span>
     </footer>
   </main>
 </template>

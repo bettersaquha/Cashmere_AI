@@ -4,7 +4,7 @@ import {LayoutDashboard,ClipboardCheck,Mountain,Warehouse,Factory,Spool,Shirt,St
   ChartSpline,Settings,PanelLeft,Search,Maximize,Bell,RefreshCw,Monitor,
   CircleAlert,ChevronRight,UserRound,X,FileSearch,Download,CalendarDays} from 'lucide-vue-next'
 import {clock,status,useOverview,staffRoles,recordMenu} from './ops'
-import {screenUrl,saleAreas} from './api'
+import {screenUrl,saleAreas,showcase,traceUrl} from './api'
 import Retail from './Retail.vue'
 import qrcode from 'qrcode-generator'
 const saleRegion=ref('')
@@ -41,7 +41,7 @@ const tagImage=computed(()=>{
   const token=tagToken.value
   if(!token||!data.value?.publications.some(r=>r.token===token&&r.status==='published'))return ''
   const qr=qrcode(0,'M')
-  qr.addData(token,'Byte')
+  qr.addData(showcase?new URL(traceUrl(token),location.href).href:token,'Byte')
   qr.make()
   return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(qr.createSvgTag(10,40))
 })
@@ -135,7 +135,7 @@ onUnmounted(()=>document.removeEventListener('keydown',shortcut))
 <template>
 <div class="ops" :class="{collapsed}">
   <aside>
-    <a href="/" class="brand" title="返回演示首页"><img src="/brand.svg" alt=""><div>芯元织造<small>XINYUAN CASHMERE</small></div></a>
+    <a :href="showcase?'../':'/'" target="_top" class="brand" title="返回演示首页"><img :src="showcase?'./brand.svg':'/brand.svg'" alt=""><div>芯元织造<small>XINYUAN CASHMERE</small></div></a>
     <nav v-for="group in groups" :key="group.title" :aria-label="group.title">
       <small>{{group.title}}</small>
       <button v-for="[name,icon] in group.links" :key="name" :title="name" :aria-current="name===page?'page':undefined" :class="{active:name===page}" @click="go(name)">
@@ -149,10 +149,10 @@ onUnmounted(()=>document.removeEventListener('keydown',shortcut))
   <main>
     <header>
       <button title="切换侧栏" @click="collapsed=!collapsed"><PanelLeft/></button>
-      <span>鄂尔多斯 · 芯元织造</span><em>演示环境</em>
+      <span>鄂尔多斯 · 芯元织造</span><em>{{showcase?'模拟数据 · 只读':'演示环境'}}</em>
       <label class="find"><Search/><input ref="search" v-model="query" type="search" aria-label="搜索批次号、溯源码" placeholder="搜索批次号、溯源码" @input="page='批次追溯';stage=''"><kbd>Ctrl K</kbd></label>
       <button class="wide" title="全屏" @click="full"><Maximize/></button>
-      <a class="wide" :href="screenUrl" title="大厅看板"><Monitor/></a>
+      <a class="wide" :href="screenUrl" target="_top" title="大厅看板"><Monitor/></a>
       <button title="审批中心" @click="go('审批中心')"><Bell/></button>
     </header>
     <div class="title">
@@ -309,7 +309,7 @@ onUnmounted(()=>document.removeEventListener('keydown',shortcut))
             <td>V{{r.version}}</td><td><em :class="r.status">{{status(r.status)}}</em></td><td>{{r.sold?'已售':'未售'}}</td>
             <td>
               <button v-if="r.status==='published'" class="tag-button" @click="tagToken=r.token">吊牌码</button>
-              <a :href="'/preview/'+r.token" target="_blank" rel="noopener">预览报告</a>
+              <a :href="traceUrl(r.token)" target="_blank" rel="noopener">预览报告</a>
               <button v-if="r.status==='published'" @click="act('/publications/'+r.token+'/suspend','quality','暂停发布批次 '+r.lot+'（'+tokens(r.lot).join('、')+'）')">暂停发布</button>
               <button v-else @click="act('/publications/'+r.token+'/restore','quality','恢复发布批次 '+r.lot+'（'+tokens(r.lot).join('、')+'）')">恢复发布</button>
               <template v-if="r.token==='G-0321'">
@@ -371,7 +371,7 @@ onUnmounted(()=>document.removeEventListener('keydown',shortcut))
         <p v-for="r in detail.records" :key="r.id">{{r.lot}} · {{r.description}} · {{status(r.status)}}</p>
         <p v-for="r in detail.issues" :key="r.id">{{r.lot}} · {{r.reason}} · {{r.result||status(r.status)}}</p>
         <h3>关联单件</h3>
-        <div class="node" v-for="u in detail.units" :key="u.token"><a :href="'/preview/'+u.token" target="_blank" rel="noopener">{{u.token}} · 预览报告</a> · {{u.lot}} · {{status(u.status)}} V{{u.version}}</div>
+        <div class="node" v-for="u in detail.units" :key="u.token"><a :href="traceUrl(u.token)" target="_blank" rel="noopener">{{u.token}} · 预览报告</a> · {{u.lot}} · {{status(u.status)}} V{{u.version}}</div>
         <div class="node" v-for="r in detail.internal" :key="r.id">
           {{r.lot}} · 内部单件 {{r.items?.length}} 件 · 未公开
           <p style="overflow-wrap:anywhere">{{r.items?.join('、')}}</p>

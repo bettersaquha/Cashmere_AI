@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>芯元织造 · 鄂尔多斯羊绒溯源</title>
+<link rel="icon" href="hall/brand.svg">
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#153f38;font:15px/1.65 "Microsoft YaHei","PingFang SC",sans-serif;background:#f7f6f0;height:100dvh;display:flex;flex-direction:column}
+header,.name,nav,main{display:flex;align-items:center}
+header{justify-content:space-between;padding:0 4vw;background:#fffeFA;border-bottom:1px solid #dce4df;flex:none}
+.name{font-weight:650;font-size:19px;gap:10px;letter-spacing:.08em}
+.name img{width:34px}nav{gap:clamp(16px,3vw,64px)}
+a{color:inherit;text-decoration:none}
+nav a{display:block;border-bottom:3px solid transparent;padding:20px 0 17px;color:#50645f}
+nav a:hover,nav [aria-current]{color:#066955;border-color:#147963}
+nav [aria-current]{font-weight:700}
+small{color:#54716a;font-size:13px}
+main{flex:1;min-height:0;justify-content:center;gap:clamp(60px,11vw,230px);position:relative;isolation:isolate}
+main.mini:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#faf9f4 0%,#faf9f4db 44%,#f4f1e462),url('web/field.jpg') center 60%/cover;opacity:.48}
+article{width:min(43vw,495px);padding-bottom:4vh}
+.eyebrow{color:#397565;font-size:14px;letter-spacing:.17em}
+h1{font:600 clamp(38px,3.9vw,66px)/1.32 "Songti SC",SimSun,serif;margin:20px 0 24px;letter-spacing:.03em}
+p{color:#445d55;font-size:16px;max-width:380px;margin:0 0 28px;line-height:1.9}
+#report{display:inline-block;background:#17594e;color:#fff;padding:12px 22px;border-radius:6px;letter-spacing:.04em}
+#report:hover{background:#0c443b}
+#note{display:block;margin-top:22px}
+#jobs{display:flex;gap:9px;flex-wrap:wrap;max-width:375px}
+#jobs a{background:#ffffffc9;border-radius:6px;text-align:center;padding:10px 0;width:30%;border:1px solid #bed4cf}
+#jobs [aria-current]{color:white;background:#18584d;border-color:#18584d}
+iframe{width:100%;height:100%;border:0;background:white}
+.mini iframe{width:min(416px,46vh,42vw);height:min(900px,94%);border-radius:30px;box-shadow:0 18px 65px #253a322b,0 0 0 6px #ffffffcf}
+[hidden]{display:none!important}
+@media(max-width:820px){
+header{padding:6px 12px 0;flex-wrap:wrap}
+.name{font-size:15px;gap:7px}.name img{width:24px}small{font-size:12px}
+nav{width:100%;order:3;justify-content:space-between;gap:2px;font-size:14px}
+nav a{padding:6px 2px}main{flex-direction:column;gap:0}
+.eyebrow,h1,p,#note,#report{display:none}
+article{width:100%;padding:0}
+#jobs{max-width:none;justify-content:space-evenly;gap:0;padding:5px 0}
+#jobs a{width:auto;border:none;padding:4px 7px;font-size:13px}
+.mini iframe{width:min(100%,465px);height:100%;flex:1;min-height:0;border-radius:0;box-shadow:none}
+}
+</style>
+</head>
+<body>
+<header>
+<a class="name" href="#consumer"><img alt="" src="hall/brand.svg">芯元织造</a>
+<nav aria-label="选择演示端">
+<a href="#consumer">我的绒柜</a><a href="#production">生产采集</a><a href="#ops">企业管理</a><a href="#hall">数据看板</a>
+</nav>
+<small id="status">公开演示 · 模拟数据</small>
+</header>
+<main class="mini">
+<article>
+<div class="eyebrow">鄂尔多斯 · 羊绒溯源</div>
+<h1></h1>
+<p></p>
+<a id="report" href="web/?item=G-0286" target="_blank" rel="noopener">查看 G-0286 溯源报告　↗</a>
+<div id="jobs" aria-label="选择岗位样例"></div>
+<small id="note"></small>
+</article>
+<iframe title="应用演示" allowfullscreen></iframe>
+</main>
+<noscript>开启 JavaScript 后可体验四端互动演示。</noscript>
+<script>
+const $=s=>document.querySelector(s)
+const jobs={herder:'牧民',collector:'收绒',factory:'分梳',spinner:'纺纱',garment:'成衣制造',retail:'零售'}
+for(const [key,name] of Object.entries(jobs)){
+ const a=document.createElement('a')
+ a.textContent=name;a.href='#production/'+key;$('#jobs').append(a)
+}
+function render(){
+ const [tab,job]=location.hash.slice(1).split('/')
+ const active=['production','ops','hall'].includes(tab)?tab:'consumer'
+ const production=active==='production'
+ const role=Object.hasOwn(jobs,job)?job:'herder'
+ const mini=production||active==='consumer'
+ for(const a of document.querySelectorAll('nav a,#jobs a')){
+   if(a.hash==='#'+active||a.hash==='#production/'+role)a.setAttribute('aria-current','page')
+   else a.removeAttribute('aria-current')
+ }
+ $('main').className=mini?'mini':''
+ $('article').hidden=!mini
+ $('#jobs').hidden=!production
+ $('#report').hidden=production
+ $('h1').innerText=production?'一批羊绒，\n六个岗位。':'这件羊绒衫，\n来自哪片草原？'
+ $('p').textContent=production?'选择一个岗位，查看这道工序的记录，试填一张单据。每个岗位只看到自己负责的环节。':'打开绒柜，选择燕麦白圆领羊绒衫。从成衣批次往回查，看看两批原绒如何汇成一件衣服。'
+ $('#note').textContent=production?'可试填模拟单据，草稿保留在当前页面，不会提交。':'点击「溯源查询」可模拟扫码，穿着回访仅保存在本机。'
+ $('#status').textContent=({ops:'模拟数据 · 只读',hall:'模拟数据 · 快照',production:'岗位预览 · 模拟数据'})[active]||'小程序预览 · 模拟数据'
+ const src={ops:'web/',hall:'hall/',production:'production.html?job='+role,consumer:'consumer.html?tab=0'}[active]
+ $('iframe').title=$('nav [aria-current]').textContent
+ $('iframe').src=src
+}
+addEventListener('hashchange',render)
+render()
+</script>
+</body></html>

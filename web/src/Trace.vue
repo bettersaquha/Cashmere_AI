@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {ref,onMounted,onUnmounted} from 'vue'
 import {ChevronDown, FileCheck2, ArrowLeft, RefreshCw} from 'lucide-vue-next'
-import {ApiError,regionNames,request} from './api'
+import {ApiError,regionNames,request,showcase} from './api'
 
 interface Summary {id:string; type:string; scope:string}
 interface Item {
@@ -111,9 +111,9 @@ onUnmounted(()=>{
 
 <template>
   <main class="trace">
-    <header><a href="/" aria-label="返回演示入口"><ArrowLeft/></a>芯元织造 <small>{{preview?'企业预览 · ':''}}模拟数据</small></header>
+    <header><a :href="showcase?'../':'/'" aria-label="返回演示入口"><ArrowLeft/></a>芯元织造 <small>{{preview?'企业预览 · ':''}}模拟数据</small></header>
     <article v-if="item">
-      <img class="garment" src="/oat.jpg" alt="羊绒衫示意图">
+      <img class="garment" :src="showcase?'./oat.jpg':'/oat.jpg'" alt="羊绒衫示意图">
       <section>
         <div class="between"><h1>{{item.style}}</h1><small>公开版 V{{item.version}}</small></div>
         <div class="codes"><div><small>单件编号</small>{{item.display_code}}</div><div><small>成品批次</small>{{item.finished_lot}}</div></div>
@@ -153,7 +153,7 @@ onUnmounted(()=>{
       <h1>{{error}}</h1>
       <p>请核对吊牌编号，或向购买门店出示吊牌联系售后。</p>
       <button @click="load">重新查询</button>
-      <a href="/">手动输入其他编号</a>
+      <a :href="showcase?'../':'/'">{{showcase?'返回演示首页':'手动输入其他编号'}}</a>
     </section>
     <section v-else>正在查询…</section>
   </main>

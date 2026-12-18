@@ -4,8 +4,20 @@ export type Role = 'admin'|'reviewer'|'quality'
 export class ApiError extends Error {
   constructor(public status:number, message:string){super(message)}
 }
+export const showcase=import.meta.env.MODE==='pages'
+let examples:Promise<Record<string,unknown>>|undefined
 
 export async function request<T>(path:string, role?:Role, body?:object): Promise<T> {
+  if(showcase){
+    if(body)throw new ApiError(405,'公开演示仅供浏览，未提交任何数据')
+    examples??=fetch('../business.json').then(r=>{
+      if(!r.ok)throw new Error('演示数据加载失败')
+      return r.json()
+    }).catch(error=>{examples=undefined;throw error})
+    const data=await examples!
+    if(!Object.hasOwn(data,path))throw new ApiError(404,'没有该样例')
+    return data[path] as T
+  }
   const response=await fetch('/api/v1'+path, {
     method: body?'POST':'GET', cache:'no-store',
     headers: { ...(role?{'X-Demo-Role':role}:{}), ...(body?{'Content-Type':'application/json'}:{}) },
@@ -27,4 +39,5 @@ export const regionNames:Record<string,string>={
 export const saleAreas=Object.entries(geography.areas)
   .filter(([code,[,,level]])=>/^\d+$/.test(code)&&['city','district'].includes(level))
   .map(([code,[name]])=>({code,name}))
-export const screenUrl='http://127.0.0.1:5174/'
+export const screenUrl=showcase?'../#hall':'http://127.0.0.1:5174/'
+export const traceUrl=(token:string)=>showcase?'./?item='+encodeURIComponent(token):'/preview/'+token

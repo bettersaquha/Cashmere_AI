@@ -3,9 +3,10 @@ import {ref, computed} from 'vue'
 import { ArrowUpRight, ScanLine, Monitor, PanelsTopLeft } from 'lucide-vue-next'
 import Trace from './Trace.vue'
 import Ops from './Ops.vue'
-import {regions,screenUrl} from './api'
+import {regions,screenUrl,showcase} from './api'
 
-const path=location.pathname.replace(/\/$/,'')
+const item=new URLSearchParams(location.search).get('item')
+const path=showcase?(item?'/preview/'+item:'/ops'):location.pathname.replace(/\/$/,'')
 const region=ref('')
 const token=ref('G-0286')
 const link=computed(()=>'/t/'+encodeURIComponent(token.value.trim().replace(/^[gs]-/,prefix=>prefix.toUpperCase()))+(region.value?'?region='+region.value:''))

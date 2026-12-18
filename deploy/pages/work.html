@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>生产采集 · 岗位预览</title>
+<style>
+body{margin:0}view,scroll-view{display:block}block{display:contents}scroll-view{overflow:auto}
+input,select{display:block;width:100%;font:inherit;color:inherit;min-width:0}
+select{background:white;border:1px solid #c9d8e8;padding:8px;border-radius:8px}
+button{cursor:pointer}::-webkit-scrollbar{display:none}
+/*CSS*/
+</style>
+<main>正在载入岗位样例…</main>
+<script>
+const tree=/*TEMPLATE*/
+const modules={},require=name=>modules[name],drafts=new Map()
+const job=new URLSearchParams(location.search).get('job')
+let page,example
+const wx={
+ getStorageSync:key=>key==='xy-staff-token'?'preview':drafts.get(key),
+ setStorageSync:(key,value)=>drafts.set(key,value),
+ removeStorageSync:key=>drafts.delete(key),
+ pageScrollTo:()=>scrollTo(0,0),
+ showModal:({title,content,success})=>success({confirm:confirm(title+'\n'+content)}),
+ showToast:({title})=>alert(title),
+ scanCode({success,fail}){const result=prompt('模拟扫码，请输入样例编号');result?success({result}):fail({errMsg:'cancel'})},
+ request({url,method,success}){
+   if(method==='GET'&&url==='/api/v1/records')success({statusCode:200,data:example})
+   else success({statusCode:405,data:{detail:'模拟单据不会提交'}})
+ }
+}
+function Page(p){
+ page=p
+ page.logout=()=>page.navigate({currentTarget:{dataset:{tab:'home'}}})
+ page.submit=()=>page.setData({error:'演示仅供试填，单据未提交。关闭后可继续编辑。'})
+ page.setData=patch=>{Object.assign(p.data,patch);if(p.data.profile)draw()}
+}
+/*WORK*/
+const expressions=new Map()
+function evaluate(code,scope){
+ if(!expressions.has(code))expressions.set(code,Function('d','with(d){return ('+code+')}'))
+ return expressions.get(code)(scope)
+}
+function value(s,d){
+ if(/^\{\{[^{}]+\}\}$/.test(s))return evaluate(s.slice(2,-2),d)
+ return s.replace(/\{\{(.+?)\}\}/g,(_,code)=>evaluate(code,d))
+}
+function render(nodes,scope,parent){
+ let matched=false
+ for(const node of nodes||[]){
+   if(node.type==='text'){parent.append(String(value(node.text,scope)));continue}
+   if(node.type!=='element')continue
+   const a=node.attributes||{}
+   if(a['wx:for']){
+     const attrs={...a};delete attrs['wx:for']
+     value(a['wx:for'],scope).forEach((item,index)=>render([{...node,attributes:attrs}],{...scope,item,index},parent))
+     continue
+   }
+   if(a['wx:if']){matched=!!value(a['wx:if'],scope);if(!matched)continue}
+   if(a['wx:elif']){if(matched)continue;matched=!!value(a['wx:elif'],scope);if(!matched)continue}
+   if(a['wx:else']&&matched)continue
+   const date=a.mode==='date'
+   const el=document.createElement(node.name==='picker'?(date?'input':'select'):node.name)
+   const dataset={}
+   for(const [key,s] of Object.entries(a)){
+     if(key.startsWith('data-'))dataset[key.slice(5)]=value(s,scope)
+     if(key==='class')el.className=value(s,scope)
+   }
+   const event=v=>({currentTarget:{dataset},detail:{value:v}})
+   if(a.bindtap)el.onclick=()=>page[a.bindtap](event())
+   if(a.disabled)el.disabled=!!value(a.disabled,scope)
+   if(node.name==='input'||date){
+     if(date)el.type='date'
+     el.value=value(a.value||'',scope)??''
+     el.placeholder=value(a.placeholder||'',scope)
+     if(a.maxlength)el.maxLength=Number(a.maxlength)
+     el.oninput=()=>page[a.bindinput||a.bindchange](event(el.value))
+   }else if(node.name==='picker'){
+     el.add(new Option('请选择',''))
+     value(a.range,scope).forEach((v,i)=>el.add(new Option(a['range-key']?v[a['range-key']]:v,i)))
+     el.value=value(a.value||'',scope)
+     el.onchange=()=>{if(el.value!=='')page[a.bindchange](event(+el.value))}
+   }else render(node.elements,scope,el)
+   parent.append(el)
+ }
+}
+const main=document.querySelector('main')
+function draw(){
+ const inputs=()=>[...main.querySelectorAll('input')]
+ const active=inputs().indexOf(document.activeElement)
+ const cursor=document.activeElement.selectionStart
+ const y=main.querySelector('scroll-view')?.scrollTop||0
+ const fragment=document.createDocumentFragment()
+ render(tree,page.data,fragment)
+ main.replaceChildren(fragment)
+ const sheet=main.querySelector('scroll-view')
+ if(sheet)sheet.scrollTop=y
+ const field=inputs()[active]
+ if(field){
+   field.focus({preventScroll:true})
+   if(cursor!=null)field.setSelectionRange(cursor,cursor)
+ }
+}
+fetch('./work.json').then(r=>r.json()).then(async data=>{
+ example=Object.hasOwn(data,job)?data[job]:data.herder
+ await page.onLoad()
+ if(!page.data.profile)throw Error('岗位未载入')
+}).catch(e=>{main.textContent='未能载入岗位示例，请刷新重试。';console.error(e)})
+</script>
+</html>

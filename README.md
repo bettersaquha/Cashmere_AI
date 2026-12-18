@@ -1,6 +1,17 @@
-# Cashmere_AI
+# 芯元织造 · 鄂尔多斯羊绒溯源
 
-羊绒AI内容工厂
+**[打开四端在线演示](https://bettersaquha.github.io/Cashmere_AI/)**　无需登录或安装，可用手机和电脑访问。
+
+| 演示入口 | 建议体验 |
+| --- | --- |
+| [我的绒柜](https://bettersaquha.github.io/Cashmere_AI/#consumer) | 点击「溯源查询」，确认默认编号 G-0286，展开原料批次和自检报告。也可[直接查看单件样例](https://bettersaquha.github.io/Cashmere_AI/web/?item=G-0286) |
+| [生产采集](https://bettersaquha.github.io/Cashmere_AI/#production) | 分别查看六个岗位的单据，试填收购单或生产记录 |
+| [企业管理](https://bettersaquha.github.io/Cashmere_AI/#ops) | 在批次追溯中搜索 C-09，查看上下游批次、检验结果与客户反馈 |
+| [大数据看板](https://bettersaquha.github.io/Cashmere_AI/#hall) | 切换销售分布、扫码热区与全球视图，点击中国或下钻到省市 |
+
+公开版使用独立生成的模拟数据。微信小程序以网页形式预览，回访仅保存在当前浏览器，生产草稿仅在当前页面有效。企业端只读，看板为固定日期快照。请勿输入个人或真实业务信息。
+
+仓库里的 `web/index.html` 和 `hall/index.html` 是 Vite 入口文件，直接双击无法加载应用。分享时请使用上方演示链接。要操作数据库、审批或验证实时联动，请按下方说明在本机启动。[公开演示构建说明](deploy/pages/)
 
 ## 芯元织造 · 本机四端联调
 
@@ -15,7 +26,7 @@
 
 四端共用 [Django 后端](backend/)、[区划数据](shared/) 和 [数据库建表脚本](docs/specs/)。请从仓库根目录执行 [启动脚本](scripts/)。数据库、员工登录码和控制台密钥由本机初始化生成。
 
-## 现在可以体验
+## 启动本机服务后可体验
 
 | 入口 | 验证方法 |
 | --- | --- |

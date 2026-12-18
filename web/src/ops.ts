@@ -1,5 +1,5 @@
 import {computed,onMounted,onUnmounted,ref} from 'vue'
-import {ApiError,request,type Role} from './api'
+import {ApiError,request,showcase,type Role} from './api'
 export interface Sample{
   seq:number;round:number;scans:number;first_scans:number;sales:number;net_sales?:number;coarse_scans?:number;kg:number;feedback:number
   business_day?:string;is_historical?:boolean;hourly?:number[];hourly_first_scans?:number[]
@@ -72,6 +72,7 @@ export function useOverview(){
   }
 
   async function act(path:string,role:Role,label:string,extra:object={}){
+    if(showcase){message.value='公开演示为只读模式，本次操作未写入';return}
     if(!data.value||saving.value||offline.value)return
     const round=data.value.round
     if(!window.confirm('将以'+roles[role]+'身份'+label+'，确认继续？'))return

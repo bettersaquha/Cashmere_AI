@@ -35,6 +35,17 @@ export function useDashboard() {
     if(document.hidden) return
     controller=new AbortController()
     const {signal}=controller
+    if(import.meta.env.MODE==='pages'){
+      if(latest.value)return
+      try {
+        const response=await fetch('../snapshot.json',{signal})
+        const data=await response.json()
+        if(!response.ok||!isSnapshot(data))throw Error('演示快照不完整')
+        update(data)
+        status.value='live'
+      }catch{if(!signal.aborted)reconnect()}
+      return
+    }
     monitor()
     try {
       const res=await fetch(api+'snapshot',{signal,cache:'no-store'})
